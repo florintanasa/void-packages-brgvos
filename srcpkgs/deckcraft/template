@@ -1,6 +1,6 @@
 # Template for 'deckcraft'
 pkgname=deckcraft
-version=0.19.1
+version=0.20.0
 revision=1
 build_style=cargo
 make_build_args="-p deckcraft -p deckcraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT, OFL-1.1"
 homepage="https://getartcraft.com/apps/deckcraft"
 distfiles="https://github.com/storytold/deckcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=1dc319d785362919bc1d94737e33c05ec78d386e409e5156bdb2b7d63c6c5ba2
+checksum=3eeca5e71c3ee75d050a4e6f9017921bcb59e1a643c775eabc7e33b3b54f2436
 
 do_install() {
 	# 1. Install optimized binary deliverables directly from the build target
