@@ -1,6 +1,6 @@
 # Template for 'soundcraft'
 pkgname=soundcraft
-version=0.20.1
+version=0.21.0
 revision=1
 build_style=cargo
 make_build_args="-p soundcraft -p soundcraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/soundcraft"
 distfiles="https://github.com/storytold/soundcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=f0ebdb92df0e25806ec7e4678e054e88f49dd4f2e0084d251dbac2c147ec4393
+checksum=cb62f2802ef562a50bab5625a8829d89d36e23852d1d33ed6f4d963448f200ce
 
 do_install() {
 	# 1. Install optimized application binaries directly from target release (prevents double compilation)
