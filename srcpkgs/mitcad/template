@@ -1,6 +1,6 @@
 # Template file for 'mitcad'
 pkgname=mitcad
-version=0.72.0
+version=0.79.0
 revision=1
 build_style=cmake
 configure_args="-GNinja -DCMAKE_BUILD_TYPE=Release
@@ -38,7 +38,7 @@ distfiles="https://github.com/mitcad/Mitcad/archive/refs/tags/v${version}.tar.gz
   https://github.com/RenderKit/oidn/releases/download/v${_oidn_ver}/oidn-${_oidn_ver}.src.tar.gz
   https://github.com/ispc/ispc/releases/download/v${_ispc_ver}/ispc-v${_ispc_ver}-linux.tar.gz"
 
-checksum="ee2af7ac83a81436e5ddadebee23afb522ac933a5638734936e1d941c260553c
+checksum="1c9ed9055778a4bb5a8f833c8e67a59b33a9b12a5955bf5cc26d3a39a35c01b7
  7a0eb0bbd01c4fd49573b27adf3cbf625a66c33b9ae7ce60907e72efd990da87
  e9e95b1ee2bad52681f347993fb1a5af5cce458c5ce8a2636c9e476e4babf8e3
  3b85c3929034b0a99da777130c34d99f006fcd3a9d56564159399a33fee0e504
