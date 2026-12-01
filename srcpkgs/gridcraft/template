@@ -1,6 +1,6 @@
 # Template for 'gridcraft'
 pkgname=gridcraft
-version=0.19.1
+version=0.20.0
 revision=1
 build_style=cargo
 make_build_args="-p gridcraft -p gridcraft-cli"
@@ -12,7 +12,7 @@ homepage="https://getartcraft.com/apps/gridcraft"
 
 distfiles="https://github.com/storytold/gridcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=4adb7b981de97f31c61e5be67ac7b2bcd84e2559647b5c8c39561bbcce199c5e
+checksum=5c1c5799716c3bd0ce7f4962329e7a750a1810fc2f60d0ee662960203d9b2b1a
 
 do_install() {
 	# 1. Install application binaries directly from target release (prevents double compilation)
