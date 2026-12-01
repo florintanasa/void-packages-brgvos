@@ -1,6 +1,6 @@
 # Template file for 'python3-opentelemetry-api'
 pkgname=python3-opentelemetry-api
-version=1.45.2
+version=1.45.3
 revision=1
 build_style=python3-pep517
 hostmakedepends="hatchling"
@@ -10,4 +10,4 @@ maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
 license="Apache-2.0"
 homepage="https://github.com"
 distfiles="${PYPI_SITE}/o/opentelemetry-api/opentelemetry_api-${version}.tar.gz"
-checksum=d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4
+checksum=3b8b2769fffe5118a310c93639da9c02cbbcfde488866c721b0e7bc0d67a4ab5
