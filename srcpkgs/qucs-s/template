@@ -1,6 +1,6 @@
 # Template file for 'qucs-s'
 pkgname=qucs-s
-version=26.1.1
+version=26.2.0
 revision=1
 build_style=cmake
 hostmakedepends="bison cmake dos2unix flex git gperf pkg-config qt6-tools-devel"
