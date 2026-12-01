@@ -1,6 +1,6 @@
 # Template for 'figcraft'
 pkgname=figcraft
-version=0.18.1
+version=0.19.0
 revision=1
 build_style=cargo
 make_build_args="-p figcraft -p figcraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com"
 distfiles="https://github.com/storytold/figcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=809f52ffc049bfc05e3a297c8794a789199d4548ada5113048e235a3bfea4efb
+checksum=c1e8f78dfdff6b1f695a89073b0d11fb85a690f896d38f9bb558e1514a457f3e
 
 do_install() {
 	# 1. Install optimized application binaries directly from target release (prevents double compilation)
