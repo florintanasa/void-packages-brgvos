@@ -1,6 +1,6 @@
 # Template for 'mailcraft'
 pkgname=mailcraft
-version=0.15.0
+version=0.16.0
 revision=1
 build_style=cargo
 make_build_args="-p mailcraft -p mailcraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT"
 homepage="https://mailcraft.work/"
 distfiles="https://github.com/UCS-Care-Group/mailcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=7f2c7eb381b84f37f788412dcbd0bd8c2ccfe662ff89ebf9c8b2a33775c0c237
+checksum=0ba604723b72d0e3b236684cd0e561e7cdf5f324d21f38f717412dbdb3d93efd
 
 do_install() {
 	# 1. Install application for Desktop and command line (CLI) 
