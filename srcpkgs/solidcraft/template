@@ -1,6 +1,6 @@
 # Template file for 'solidcraft'
 pkgname=solidcraft
-version=0.50.0
+version=0.53.0
 revision=1
 build_style=cargo
 make_build_args="-p solidcraft -p solidcraft-cli"
@@ -11,7 +11,7 @@ license="Apache-2.0, MIT"
 homepage="https://solidcraft.io"
 distfiles="https://github.com/tangency-labs/solidcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=30430b02b66531d4ce3b24efd523f69c9b36736b0e6a2f393b66fa00cec1040c
+checksum=715ee0eb72e871be55b0649899a17109ba782a4f4ff9d2ee716f199e7b0e44e3
 
 do_install() {
 	vbin target/${RUST_TARGET}/release/solidcraft
