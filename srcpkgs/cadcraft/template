@@ -1,6 +1,6 @@
 # Template for 'cadcraft'
 pkgname=cadcraft
-version=0.20.1
+version=0.21.0
 revision=1
 build_style=cargo
 make_build_args="-p cadcraft -p cadcraft-cli"
@@ -11,7 +11,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/cadcraft"
 distfiles="https://github.com/storytold/cadcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=9956ef16e0670339db148d60975ebab2c10b394ee566ead11b29fd614e788144
+checksum=e498ea16f8ff5dafe5cd34535aa4e0f36480b0ef909cd4535e21a2c08c8959b2
 
 do_install() {
 	# 1. Install optimized application binaries
