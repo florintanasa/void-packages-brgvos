@@ -1,6 +1,6 @@
 # Template for 'pdfcraft'
 pkgname=pdfcraft
-version=0.23.1
+version=0.23.2
 revision=1
 build_style=cargo
 make_build_args="-p pdfcraft -p pdfcraft-cli"
@@ -14,7 +14,7 @@ distfiles="https://github.com/storytold/pdfcraft/archive/refs/tags/v${version}.t
  https://ocrs-models.s3-accelerate.amazonaws.com/text-recognition.rten>text-recognition.rten
  https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt>LICENSE-OCRS-MODELS"
 
-checksum="34e3c696760da5945b96a1397bf3b920546deff10880ee33e09efd465620017a
+checksum="d2ddfe2f5329de2fe09cb729a03de80aa3765b89b81c132903b9851c72407541
  f15cfb56bd02c4bf478a20343986504a1f01e1665c2b3a0ad66340f054b1b5ca
  e484866d4cce403175bd8d00b128feb08ab42e208de30e42cd9889d8f1735a6e
  28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
