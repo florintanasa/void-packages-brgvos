@@ -1,6 +1,6 @@
 # Template file for 'ollama-bin'
 pkgname=ollama-bin
-version=0.40.19
+version=0.40.21
 revision=1
 archs="x86_64"
 hostmakedepends="zstd tar"
@@ -28,7 +28,7 @@ license="MIT"
 homepage="https://ollama.com"
 distfiles="https://github.com/ollama/ollama/releases/download/v${version}/ollama-linux-amd64.tar.zst"
 
-checksum=8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f
+checksum=cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b
 
 do_install() {
 	# 1. Extract precompiled assets straight into /usr
