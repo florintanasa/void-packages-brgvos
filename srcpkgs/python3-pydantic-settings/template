@@ -1,6 +1,6 @@
 # Template file for 'python3-pydantic-settings'
 pkgname=python3-pydantic-settings
-version=2.16.3
+version=2.16.4
 revision=1
 build_style=python3-pep517
 hostmakedepends="hatchling"
@@ -10,7 +10,7 @@ maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
 license="MIT"
 homepage="https://pypi.org/project/pydantic-settings/"
 distfiles="${PYPI_SITE}/p/pydantic-settings/pydantic_settings-${version}.tar.gz"
-checksum=10e36f616623ebb586c05ca3d3cd22927146869db413d4f14c20c514442a1337
+checksum=673acf91cd87e608bdebb9fe45796ba643714357299f9484642d5601b145b508
 
 post_install() {
 	vlicense LICENSE
