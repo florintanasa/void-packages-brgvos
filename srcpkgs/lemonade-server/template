@@ -1,6 +1,6 @@
 # Template file for 'lemonade-server'
 pkgname=lemonade-server
-version=2026.50.2
+version=2026.50.5
 revision=1
 _httplibver=0.67.0
 build_style=cmake
@@ -28,7 +28,7 @@ homepage="https://github.com/lemonade-sdk/lemonade"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz>lemonade-${version}.tar.gz
  https://github.com/yhirose/cpp-httplib/archive/refs/tags/v${_httplibver}.tar.gz>cpp-httplib-${_httplibver}.tar.gz"
 
-checksum="4d3c3def523b3bc8280860eeeba3596a181d0c31c96a188707af0493bf656f78
+checksum="b861e16d4a98519f4be0fd5d43149629146d7164f8e8c38347a51ff838d26b20
  be711ddaf7a3655d8f23aa5655709250b24d247aedd4b2629989d18b6164e5be"
 
 build_wrksrc="lemonade-${version}"
