@@ -1,0 +1,17 @@
+# Template file for 'python3-libclang'
+pkgname=python3-libclang
+version=23.1.7
+revision=1
+depends="python3 clang21"
+short_desc="Official LLVM Python bindings for libclang"
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="Apache-2.0"
+homepage="https://llvm.org"
+distfiles="https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-${version}.tar.gz"
+checksum=c1ae583704cd0dbe66cc4face8b5ce4c1a0e2424cc019812cea5c2fb739ccea2
+
+do_install() {
+	vmkdir usr/lib/python3.14/site-packages/clang
+	vcopy clang/bindings/python/clang/* usr/lib/python3.14/site-packages/clang/
+}
+
