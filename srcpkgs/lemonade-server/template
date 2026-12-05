@@ -33,6 +33,37 @@ checksum="b861e16d4a98519f4be0fd5d43149629146d7164f8e8c38347a51ff838d26b20
 
 build_wrksrc="lemonade-${version}"
 
+pre_build() {
+	python3 -c '
+with open("src/cpp/include/lemon/backends/loom/loom.h", "r") as f:
+    h = f.read()
+
+old1 = """{"amd_gpu", {"gfx1151", "gfx120X"}}"""
+new1 = """{"amd_gpu", {"gfx1150", "gfx1151", "gfx120X"}}"""
+assert old1 in h
+h = h.replace(old1, new1, 1)
+
+old2 = """{"gfx1151", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},"""
+new2 = """{"gfx1150", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},\n          {"gfx1151", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},"""
+assert old2 in h
+h = h.replace(old2, new2, 1)
+
+with open("src/cpp/include/lemon/backends/loom/loom.h", "w") as f:
+    f.write(h)
+
+with open("src/cpp/server/backends/loom/loom_bundle.cpp", "r") as f:
+    cpp = f.read()
+
+old3 = """if (arch == "gfx1151") return kStrixHaloTarget;"""
+new3 = """if (arch == "gfx1151" || arch == "gfx1150") return kStrixHaloTarget;"""
+assert old3 in cpp
+cpp = cpp.replace(old3, new3, 1)
+
+with open("src/cpp/server/backends/loom/loom_bundle.cpp", "w") as f:
+    f.write(cpp)
+'
+}
+
 post_install() {
 	# 1. Create service persistent directories and drop-in configurations path
 	mkdir -p ${DESTDIR}/var/lib/lemonade/bin
