@@ -1,0 +1,21 @@
+# Template file for 'python3-lief'
+pkgname=python3-lief
+version=1.0.0
+revision=1
+build_wrksrc="api/python"
+build_style=python3-pep517
+make_build_args="--skip-dependency-check"
+hostmakedepends="python3-scikit-build-core python3-pydantic python3-setuptools python3-wheel python3-tomli cmake ninja pkg-config"
+makedepends="python3-devel python3-nanobind"
+depends="python3"
+short_desc="Library to Instrument Executable Formats (Python bindings)"
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="Apache-2.0"
+homepage="https://lief.re"
+distfiles="https://github.com/lief-project/LIEF/archive/refs/tags/${version}.tar.gz"
+checksum=2cf412695ff739d82e129db441e5c2025f3bb4873a3d3a1d3dd4cf300b682abd
+
+pre_build() {
+	sed -i -E 's/==[^"]*//g' pyproject.toml
+	sed -i '/tomli/d' pyproject.toml
+}
