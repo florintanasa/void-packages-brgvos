@@ -1,6 +1,6 @@
 # Template file for 'lemonade-desktop'
 pkgname=lemonade-desktop
-version=2026.50.2
+version=2026.50.5
 revision=1
 build_style=gnu-makefile
 hostmakedepends="pkg-config nodejs rust cargo git libwebkit2gtk41-devel libnotify-devel libayatana-appindicator-devel"
@@ -13,7 +13,7 @@ homepage="https://github.com/lemonade-sdk/lemonade"
 
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz>lemonade-${version}.tar.gz"
 
-checksum=4d3c3def523b3bc8280860eeeba3596a181d0c31c96a188707af0493bf656f78
+checksum=b861e16d4a98519f4be0fd5d43149629146d7164f8e8c38347a51ff838d26b20
 
 do_build() {
 	cd ${wrksrc}/src/app
