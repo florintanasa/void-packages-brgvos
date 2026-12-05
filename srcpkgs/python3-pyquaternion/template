@@ -1,0 +1,21 @@
+# Template file for 'python3-pyquaternion'
+pkgname=python3-pyquaternion
+version=0.9.9
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3 python3-numpy"
+short_desc="Fully featured, pythonic Quaternion representation"
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://kieranwynn.github.io/pyquaternion/"
+distfiles="https://github.com/KieranWynn/pyquaternion/archive/refs/tags/v${version}.tar.gz"
+checksum=feca47f2077678fbca3aba823de1d52171d543e99b11c40397bde08adeec23c6
+
+pre_build() {
+    echo "${version}" > VERSION.txt
+}
+
+post_install() {
+	vlicense LICENSE.txt
+}
