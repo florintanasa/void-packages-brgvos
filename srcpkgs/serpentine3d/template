@@ -1,0 +1,54 @@
+# Template file for 'serpentine3d'
+pkgname=serpentine3d
+version=0.14.0
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3 python3-cadquery-ocp python3-pyside6
+ python3-pyside6-opengl-widgets python3-pyside6-printsupport python3-pyside6-svg
+ shiboken6 python3-numpy python3-pye57 python3-PyOpenGL python3-mcp python3-httpx
+ python3-rhino3dm python3-ezdxf python3-svgelements python3-openskp"
+short_desc="Open-source NURBS surface modeller for Linux with MCP integration"
+noverifypydeps=yes
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://chisomobanzi.github.io/Serpentine3D"
+distfiles="https://github.com/chisomobanzi/Serpentine3D/archive/refs/tags/v${version}.tar.gz"
+
+checksum=470a178d52ca6783ea392b09ee7852e5f0ee2e5ded5185769ccb820bdae91bb0
+
+pre_build() {
+	python3 -c '
+p = "src/serpentine3d/core/occ.py"
+import os
+if not os.path.exists(p):
+    p = "serpentine3d/core/occ.py"
+
+with open(p, "r") as f:
+    src = f.read()
+
+shim = """BACKEND = "OCP"
+
+for _obj in list(globals().values()):
+    if getattr(_obj, "__module__", "").startswith("OCP") or getattr(_obj, "__name__", "").startswith("OCP."):
+        for _attr in dir(_obj):
+            if not _attr.startswith("_") and not hasattr(_obj, _attr + "_s"):
+                try:
+                    setattr(_obj, _attr + "_s", getattr(_obj, _attr))
+                except Exception:
+                    pass
+"""
+
+assert "BACKEND = \"OCP\"" in src
+with open(p, "w") as f:
+    f.write(src.replace("BACKEND = \"OCP\"", shim, 1))
+'
+}
+
+post_install() {
+	vlicense LICENSE
+	vinstall packaging/appimage/serpentine3d.desktop 644 usr/share/applications
+	vinstall assets/logo-mark.svg 644 usr/share/icons/hicolor/scalable/apps serpentine3d.svg
+	vinstall assets/logo-256.png 644 usr/share/icons/hicolor/256x256/apps serpentine3d.png
+	vinstall assets/logo-512.png 644 usr/share/icons/hicolor/512x512/apps serpentine3d.png
+}
