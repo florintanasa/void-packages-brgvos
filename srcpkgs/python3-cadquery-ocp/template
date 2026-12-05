@@ -1,0 +1,217 @@
+# Template file for 'python3-cadquery-ocp'
+pkgname=python3-cadquery-ocp
+version=7.9.3.1.1
+revision=1
+_pywrap_rev=76a16d0ca37aa097b7b86a614c37e91c9374d19f
+build_style=cmake
+configure_args="-DPython_EXECUTABLE=/usr/bin/python3
+ -DLLVM_DIR=/usr/lib/llvm/21/lib/cmake/llvm
+ -DClang_DIR=/usr/lib/llvm/21/lib/cmake/clang
+ -DOCCT_LIB_DIR=/usr/lib
+ -DDLL_EXT=so
+ -DN_PROC=1"
+hostmakedepends="pkg-config python3 python3-packaging-bootstrap python3-logzero python3-toposort
+ python3-schema python3-cymbal python3-libclang python3-lief python3-joblib python3-tqdm
+ python3-parsing python3-toml python3-path python3-Jinja2 python3-click"
+makedepends="occt-devel python3-devel python3-pybind11 rapidjson fmt-devel
+ freetype-devel fontconfig-devel llvm21-devel clang21-devel
+ libffi-devel libedit-devel libzstd-devel libxml2-devel vtk-devel"
+depends="occt python3 python3-cadquery-ocp-proxy"
+pyprovides="cadquery-ocp"
+short_desc="Python wrapper for OpenCASCADE Technology (OCCT) using pybind11"
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="Apache-2.0"
+homepage="https://github.com/CadQuery/OCP"
+distfiles="https://github.com/CadQuery/OCP/archive/refs/tags/${version}.tar.gz
+ https://github.com/CadQuery/pywrap/archive/${_pywrap_rev}.tar.gz>${_pywrap_rev}.tar.gz"
+ 
+checksum="52f06580dd5c6d30116d1cd30b16cc2bfc30efa7fe2d9b464552bb4115dbb0fc
+ 6334376ec804966a6136fa1895cc2aaa646317c1534c69a2e3efb53ae047a88e"
+
+post_extract() {
+	mv OCP-${version}/* OCP-${version}/.* . 2>/dev/null || true
+	rmdir OCP-${version}
+	rm -rf pywrap
+	mv pywrap-${_pywrap_rev} pywrap
+}
+
+pre_configure() {
+	local vtk_dir=$(find /usr/lib/cmake -maxdepth 1 -name "vtk-*" | head -n 1)
+	configure_args+=" -DVTK_DIR=${vtk_dir}"
+
+	# 1. Include RapidJSON si OpenCascade headers in CMakeLists.txt
+	sed -i 's|-i ${RapidJSON_INCLUDE_DIRS}|-i /usr/include -i /usr/include/opencascade|' CMakeLists.txt
+
+	# 2. Fix-uri pywrap pentru Python 3.14, LLVM 21, OCCT 7.9 si eliminarea pandas/numpy.rec
+	sed -i 's|"Operators": {str: {str: \[str\]}}|"Operators": {str: [str]}|' pywrap/bindgen/schemas.py
+	sed -i 's|prefer="[^"]*"|backend="threading"|g' pywrap/bindgen/__init__.py
+	sed -i 's|conda_prefix / "lib" / "libclang.so"|Path("/usr/lib/llvm/21/lib/libclang.so.21.1.8")|' pywrap/bindgen/utils.py
+	sed -i 's|collection_pat = settings\["collection_pattern"\]|collection_pat = settings["collection_pattern"]\n    if not collection_pat: return {}|' pywrap/bindgen/__init__.py
+	sed -i 's|if el.name.startswith(coll_pat)|if coll_pat and el.name.startswith(coll_pat)|g; s|if sup.startswith(coll_pat)|if coll_pat and sup.startswith(coll_pat)|g' pywrap/bindgen/__init__.py
+	sed -i 's|(super\.startswith(collection_pat)|(collection_pat and super.startswith(collection_pat)|g' pywrap/bindgen/macros.j2
+	sed -i '/import pandas as pd/d' pywrap/bindgen/__init__.py
+
+	python3 -c '
+import re
+with open("pywrap/bindgen/__init__.py", "r") as f:
+    src = f.read()
+
+replacement = """class _SymResult:
+    def __init__(self, val):
+        self._val = bool(val)
+    def __bool__(self):
+        return self._val
+    def any(self):
+        return self._val
+
+class _SymStr:
+    def __init__(self, syms):
+        self._syms = syms
+    def endswith(self, suffix):
+        return _SymResult(any(s.endswith(suffix) for s in self._syms))
+    def startswith(self, prefix):
+        return _SymResult(any(s.startswith(prefix) for s in self._syms))
+
+class _SymCol:
+    def __init__(self, syms):
+        self.str = _SymStr(syms)
+
+class _SymDF:
+    def __init__(self, syms):
+        self.name = _SymCol(syms)
+
+def read_symbols(p):
+    with open(p, "r", errors="ignore") as f:
+        syms = [line.split()[0] for line in f if line.strip()]
+    return _SymDF(syms)"""
+
+src_new, n = re.subn(
+    r"def read_symbols\(p\):.*?return sym",
+    replacement,
+    src,
+    flags=re.DOTALL,
+)
+assert n == 1
+with open("pywrap/bindgen/__init__.py", "w") as f:
+    f.write(src_new)
+'
+
+	# 3. Ignora scripturile linker non-ELF (ex. /usr/lib/libc.so) in dump_symbols.py
+	python3 -c '
+with open("dump_symbols.py", "r") as f:
+    code = f.read()
+
+old = """    p = lief.parse(lib)
+    format = p.format
+
+    if p is None:
+        continue"""
+
+new = """    p = lief.parse(lib)
+    if p is None:
+        continue
+
+    format = p.format"""
+
+assert old in code
+with open("dump_symbols.py", "w") as f:
+    f.write(code.replace(old, new, 1))
+'
+
+	# 4. Adauga helper-ele C++ lipsa in OCP_specific.inc
+	cat << 'EOF' >> OCP_specific.inc
+
+#include <deque>
+#include <NCollection_Shared.hxx>
+
+template <typename T>
+inline void copy_if_assignable(T& t1, T& t2){
+    if constexpr (std::is_copy_assignable<T>::value){
+       t1 = t2;
+    }
+};
+
+template <typename T, typename... Args>
+void preregister_template_NCollection_Shared(py::object &m, const char *name){
+    py::class_<NCollection_Shared<T, Args...>, opencascade::handle<NCollection_Shared<T, Args...>>, Standard_Transient>(m, name);
+}
+
+template <typename T, typename... Args>
+void register_template_NCollection_Shared(py::object &m, const char *name){
+    static_cast<py::class_<NCollection_Shared<T, Args...>, opencascade::handle<NCollection_Shared<T, Args...>>, Standard_Transient>>(m.attr(name))
+        .def(py::init<>());
+}
+
+template <typename T, typename Alloc>
+void preregister_template_deque(py::object &m, const char *name){
+    py::class_<std::deque<T, Alloc>>(m, name);
+}
+
+template <typename T, typename Alloc>
+void register_template_deque(py::object &m, const char *name){
+    static_cast<py::class_<std::deque<T, Alloc>>>(m.attr(name))
+        .def(py::init<>());
+}
+EOF
+
+	# 5. Ajustari ocp.toml pentru OCCT fara VTK si tipuri/clase incompatibile cu GCC 14 / pybind11
+	python3 -c '
+with open("ocp.toml", "r") as f:
+    text = f.read()
+
+for mod in ["\"IVtk\",", "\"IVtkOCC\",", "\"IVtkTools\",", "\"IVtkVTK\","]:
+    text = text.replace(mod, "")
+
+text = text.replace("struct Aspect_XVisualInfo {};", "struct Aspect_XVisualInfo {};\nstruct Aspect_XDisplay {};", 1)
+
+old_toml = """    [Modules.BinObjMgt]
+
+        exclude_methods = ["BinObjMgt_Persistent::GetOStream", "BinObjMgt_Persistent::GetIStream"]"""
+
+new_toml = """    [Modules.BinObjMgt]
+
+        exclude_methods = ["BinObjMgt_Persistent::GetOStream", "BinObjMgt_Persistent::GetIStream"]
+        exclude_classes = ["BinObjMgt_Position"]"""
+
+assert old_toml in text
+text = text.replace(old_toml, new_toml, 1)
+
+if "[Modules.math]" in text:
+    text = text.replace("[Modules.math]", "[Modules.math]\n        exclude_typedefs = [\"math_IntegerVector\"]", 1)
+else:
+    text += "\n    [Modules.math]\n        exclude_typedefs = [\"math_IntegerVector\"]\n"
+
+if "[Modules.XSControl]" in text:
+    text = text.replace("[Modules.XSControl]", "[Modules.XSControl]\n        exclude_typedefs = [\"XSControl_WorkSessionMap\"]", 1)
+else:
+    text += "\n    [Modules.XSControl]\n        exclude_typedefs = [\"XSControl_WorkSessionMap\"]\n"
+
+if "[Modules.RWGltf]" in text:
+    text = text.replace("[Modules.RWGltf]", "[Modules.RWGltf]\n        exclude_classes = [\"RWGltf_GltfOStreamWriter\"]", 1)
+else:
+    text += "\n    [Modules.RWGltf]\n        exclude_classes = [\"RWGltf_GltfOStreamWriter\"]\n"
+
+with open("ocp.toml", "w") as f:
+    f.write(text)
+'
+}
+
+post_build() {
+	cp -f OCP_specific.inc build/OCP/OCP_specific.inc
+	sed -i 's|// register typdefs|using namespace IMeshData;\n// register typdefs|' build/OCP/IMeshData.cpp
+	sed -i 's|// pre-register typdefs+classes|using namespace IMeshData;\n// pre-register typdefs+classes|' build/OCP/IMeshData_pre.cpp
+	sed -i 's|void register_Message(py::module &main_module)|class Message_ProgressScope::NullString {};\nvoid register_Message(py::module \&main_module)|' build/OCP/Message.cpp
+	sed -i 's|void register_Message_enums(py::module &main_module)|class Message_ProgressScope::NullString {};\nvoid register_Message_enums(py::module \&main_module)|' build/OCP/Message_pre.cpp
+	local vtk_dir=$(find /usr/lib/cmake -maxdepth 1 -name "vtk-*" | head -n 1)
+	cmake -B build-ocp -S build/OCP -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DPython_EXECUTABLE=/usr/bin/python3 \
+		-DVTK_DIR="${vtk_dir}" \
+		-DPYTHON_SP_DIR="/usr/lib/python${py3_ver}/site-packages"
+	ninja -C build-ocp ${makejobs}
+}
+
+do_install() {
+	DESTDIR="${DESTDIR}" ninja -C build-ocp install
+	vlicense LICENSE
+}
