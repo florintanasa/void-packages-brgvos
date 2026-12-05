@@ -1,0 +1,18 @@
+# Template file for 'python3-rhino3dm'
+pkgname=python3-rhino3dm
+version=8.35.0
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel cmake ninja"
+makedepends="python3-devel python3-pybind11"
+depends="python3"
+short_desc="Python bindings for openNURBS (Rhino3dm)"
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/mcneel/rhino3dm"
+distfiles="${PYPI_SITE}/r/rhino3dm/rhino3dm-${version}.tar.gz"
+checksum=8315ec0c177ad4c69e8cc4e6d331c584110e8e8cc9bad294f121f18b4b7ec81a
+
+post_install() {
+	vlicense LICENSE
+}
