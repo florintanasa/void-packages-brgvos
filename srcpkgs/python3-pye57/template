@@ -1,0 +1,18 @@
+# Template file for 'python3-pye57'
+pkgname=python3-pye57
+version=0.4.19
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel cmake ninja"
+makedepends="python3-devel python3-pybind11 libxerces-c-devel"
+depends="python3 python3-numpy python3-pyquaternion"
+short_desc="Python bindings for libE57Format to read and write .e57 point cloud files"
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/davidcaron/pye57"
+distfiles="${PYPI_SITE}/p/pye57/pye57-${version}.tar.gz"
+checksum=0323a0cb5e62286fb3f4d7a2c63d811bb813ac65e2a21cfadf8ca848eaa27101
+
+post_install() {
+	vlicense LICENSE
+}
