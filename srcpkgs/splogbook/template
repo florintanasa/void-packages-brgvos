@@ -1,7 +1,7 @@
 # Template file for 'splogbook'
 pkgname=splogbook
 version=1.4.0
-revision=1
+revision=2
 build_style=cargo
 hostmakedepends="pkg-config"
 makedepends="alsa-lib-devel libX11-devel libXcursor-devel libXrandr-devel
@@ -9,7 +9,7 @@ makedepends="alsa-lib-devel libX11-devel libXcursor-devel libXrandr-devel
  gtk+3-devel libusb-devel eudev-libudev-devel"
 depends="hamlib"
 short_desc="Offline-first amateur radio logbook and station operating console"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="GPL-3.0-or-later"
 homepage="https://splogbook.org"
 distfiles="https://github.com/sp6ina/SPLogbook/archive/refs/tags/v${version}.tar.gz"
