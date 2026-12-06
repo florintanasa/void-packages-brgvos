@@ -1,0 +1,47 @@
+# Template file for 'splogbook'
+pkgname=splogbook
+version=1.4.0
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config"
+makedepends="alsa-lib-devel libX11-devel libXcursor-devel libXrandr-devel
+ libXi-devel libxkbcommon-devel MesaLib-devel fontconfig-devel wayland-devel
+ gtk+3-devel libusb-devel eudev-libudev-devel"
+depends="hamlib"
+short_desc="Offline-first amateur radio logbook and station operating console"
+maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-or-later"
+homepage="https://splogbook.org"
+distfiles="https://github.com/sp6ina/SPLogbook/archive/refs/tags/v${version}.tar.gz"
+
+checksum=d8a10bc780550c9f408b9640a83b34a07ba8f6577c01f736c706a6faf4cedc90
+
+post_install() {
+	# Install License
+	vlicense LICENSE
+
+	# Symlink lowercase binary name
+	ln -sf SPLogbook "${DESTDIR}/usr/bin/splogbook"
+
+	# Install menu (strip UTF-8 BOM if present)
+	if [ -f assets/splogbook.desktop ]; then
+		sed -i '1s/^\xef\xbb\xbf//' assets/splogbook.desktop
+		vinstall assets/splogbook.desktop 644 usr/share/applications
+	fi
+
+	# Install icon
+	if [ -f assets/icon.png ]; then
+		vinstall assets/icon.png 644 usr/share/pixmaps splogbook.png
+	fi
+
+	# Extract and bundle technical Markdown documentation
+	if [ -d "docs" ]; then
+		local docfile
+		for docfile in docs/*.md; do
+			if [ -f "$docfile" ]; then
+				vdoc "$docfile"
+			fi
+		done
+	fi
+}
+
