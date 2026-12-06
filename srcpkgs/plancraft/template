@@ -1,6 +1,6 @@
 # Template file for 'plancraft'
 pkgname=plancraft
-version=0.10.0
+version=0.11.1
 revision=1
 build_style=cargo
 make_build_args="-p plancraft-app"
@@ -14,7 +14,7 @@ maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
 license="CC0-1.0"
 homepage="https://github.com/rallegretti/PlanCraft"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
-checksum=755205ad8b6f2208e3e4853e4d9b8ec2d6cd10f94cd246358016e81931a66f03
+checksum=186a222dd51d9b29c0b8284d378cc203ca66cb67d3f43a0703912033f90c561e
 
 post_install() {
 	vinstall "${FILESDIR}/plancraft.desktop" 644 usr/share/applications
