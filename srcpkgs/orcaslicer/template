@@ -1,0 +1,67 @@
+# Template file for 'orcaslicer'
+pkgname=orcaslicer
+version=2.5.3
+revision=1
+hostmakedepends="cmake ninja pkg-config git curl wget autoconf automake libtool m4 gettext texinfo file extra-cmake-modules wayland-protocols patchelf nasm"
+makedepends="libwebkit2gtk41-devel gtk+3-devel gstreamer1-devel gst-plugins-base1-devel libcurl-devel dbus-devel eglexternalplatform libmspack-devel libsecret-devel libspnav-devel openssl-devel eudev-libudev-devel MesaLib-devel fuse-devel libquadmath-devel"
+depends="desktop-file-utils hicolor-icon-theme shared-mime-info ca-certificates libwebkit2gtk41 gtk+3 gst-plugins-base1 libcurl libsecret libspnav libGL libEGL"
+short_desc="G-code generator for 3D printers (Bambu, Prusa, Voron, etc.)"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="AGPL-3.0-only"
+homepage="https://orcaslicer.com"
+distfiles="https://github.com/OrcaSlicer/OrcaSlicer/archive/refs/tags/v${version}.tar.gz"
+
+checksum=91aaaa63dbe29759f8c089c457411614cc372034d66a583ad834600e66e128e3
+
+python_version=3
+noverifyrdeps=yes
+shlib_provides=""
+
+pre_build() {
+	mkdir -p scripts/linux.d
+	echo "FOUND_GTK3_DEV=1" > scripts/linux.d/void
+}
+
+do_build() {
+	mkdir -p "${wrksrc}/real-bin"
+	ln -sf /usr/bin/strip "${wrksrc}/real-bin/strip"
+	PATH="${wrksrc}/real-bin:${PATH}" ./build_linux.sh -dsr -j10
+}
+
+do_install() {
+	vmkdir usr/lib/orcaslicer
+	vmkdir usr/bin
+	vmkdir usr/share/applications
+	vmkdir usr/share/icons/hicolor/128x128/apps
+
+	vcopy "build/package/*" usr/lib/orcaslicer
+	chmod 755 "${DESTDIR}/usr/lib/orcaslicer/orca-slicer"
+
+
+	# Folosim scriptul lansator oficial al OrcaSlicer și setăm certificatul SSL al sistemului
+	cat > "${DESTDIR}/usr/bin/orca-slicer" <<-'EOF'
+	#!/bin/sh
+	export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}"
+	exec /usr/lib/orcaslicer/orca-slicer "$@"
+	EOF
+	chmod 755 "${DESTDIR}/usr/bin/orca-slicer"
+
+	# Instalăm iconița în tema hicolor
+	if [ -f "${DESTDIR}/usr/lib/orcaslicer/resources/images/OrcaSlicer.png" ]; then
+		vinstall "${DESTDIR}/usr/lib/orcaslicer/resources/images/OrcaSlicer.png" 644 usr/share/icons/hicolor/128x128/apps orcaslicer.png
+	fi
+
+	# Creăm fișierul .desktop pentru meniul aplicațiilor
+	cat > "${DESTDIR}/usr/share/applications/orcaslicer.desktop" <<-'EOF'
+	[Desktop Entry]
+	Name=OrcaSlicer
+	Comment=G-code generator for 3D printers
+	Exec=orca-slicer %F
+	Icon=orcaslicer
+	Terminal=false
+	Type=Application
+	Categories=Graphics;3DGraphics;Engineering;
+	MimeType=model/stl;model/3mf;application/vnd.ms-3mfdocument;application/sla;application/x-amf;
+	StartupWMClass=orca-slicer
+	EOF
+}
