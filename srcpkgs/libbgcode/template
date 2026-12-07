@@ -1,0 +1,30 @@
+# Template file for 'libbgcode'
+pkgname=libbgcode
+version=2026.12.07.0
+revision=1
+_commit=d7353765dfc4b74d2503e4c86f081b5429ecec8b
+build_style=cmake
+configure_args="-DLibBGCode_BUILD_DEPS=ON -DBUILD_SHARED_LIBS=ON -DLibBGCode_BUILD_TESTS=OFF -DBUILD_TESTING=OFF -DCMAKE_INSTALL_LIBDIR=lib"
+hostmakedepends="cmake pkg-config git"
+makedepends="boost-devel zlib-devel"
+short_desc="Prusa Block & Binary G-code reader, writer, and converter"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="AGPL-3.0-only"
+homepage="https://github.com/prusa3d/libbgcode"
+distfiles="${homepage}/archive/${_commit}.tar.gz"
+
+checksum=1247d61cd7304ba57077cf114a75c7d49f0b905cd56341e5fc6dce66bc35b6b2
+
+post_install() {
+	vlicense LICENSE
+}
+
+libbgcode-devel_package() {
+	depends="${sourcepkg}>=${version}_${revision}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/cmake
+		vmove "usr/lib/*.so"
+	}
+}
