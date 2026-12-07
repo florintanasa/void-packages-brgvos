@@ -1,12 +1,12 @@
 # Template file for 'python3-zstd'
 pkgname=python3-zstd
 version=1.5.7.3
-revision=1
+revision=2
 build_style=python3-pep517
 hostmakedepends="hatchling python3-setuptools python3-devel"
 depends="zstd"
 short_desc="Python bindings for the zstd compression library"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="BSD-3-Clause"
 homepage="https://github.com/sergey-dryabzhin/python-zstd"
 distfiles="${PYPI_SITE}/z/zstd/zstd-${version}.tar.gz"
