@@ -1,7 +1,7 @@
 # Template file for 'orcaslicer'
 pkgname=orcaslicer
 version=2.5.3
-revision=1
+revision=2
 hostmakedepends="cmake ninja pkg-config git curl wget autoconf automake libtool m4 gettext texinfo file extra-cmake-modules wayland-protocols patchelf nasm"
 makedepends="libwebkit2gtk41-devel gtk+3-devel gstreamer1-devel gst-plugins-base1-devel libcurl-devel dbus-devel eglexternalplatform libmspack-devel libsecret-devel libspnav-devel openssl-devel eudev-libudev-devel MesaLib-devel fuse-devel libquadmath-devel"
 depends="desktop-file-utils hicolor-icon-theme shared-mime-info ca-certificates libwebkit2gtk41 gtk+3 gst-plugins-base1 libcurl libsecret libspnav libGL libEGL"
@@ -38,13 +38,16 @@ do_install() {
 	chmod 755 "${DESTDIR}/usr/lib/orcaslicer/orca-slicer"
 
 
-	# Folosim scriptul lansator oficial al OrcaSlicer și setăm certificatul SSL al sistemului
+	# Folosim scriptul lansator oficial al OrcaSlicer, certificatul SSL, X11 și fix-ul WebKit pentru NVIDIA
 	cat > "${DESTDIR}/usr/bin/orca-slicer" <<-'EOF'
 	#!/bin/sh
 	export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}"
+	export GDK_BACKEND="${GDK_BACKEND:-x11}"
+	export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 	exec /usr/lib/orcaslicer/orca-slicer "$@"
 	EOF
 	chmod 755 "${DESTDIR}/usr/bin/orca-slicer"
+
 
 	# Instalăm iconița în tema hicolor
 	if [ -f "${DESTDIR}/usr/lib/orcaslicer/resources/images/OrcaSlicer.png" ]; then
