@@ -1,7 +1,7 @@
 # Template file for 'python3-cadquery-ocp'
 pkgname=python3-cadquery-ocp
 version=7.9.3.1.1
-revision=1
+revision=2
 _pywrap_rev=76a16d0ca37aa097b7b86a614c37e91c9374d19f
 build_style=cmake
 configure_args="-DPython_EXECUTABLE=/usr/bin/python3
@@ -19,7 +19,7 @@ makedepends="occt-devel python3-devel python3-pybind11 rapidjson fmt-devel
 depends="occt python3 python3-cadquery-ocp-proxy"
 pyprovides="cadquery-ocp"
 short_desc="Python wrapper for OpenCASCADE Technology (OCCT) using pybind11"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="Apache-2.0"
 homepage="https://github.com/CadQuery/OCP"
 distfiles="https://github.com/CadQuery/OCP/archive/refs/tags/${version}.tar.gz
