@@ -1,12 +1,12 @@
 # Template file for 'python3-toposort'
 pkgname=python3-toposort
 version=1.10
-revision=1
+revision=2
 build_style=python3-pep517
 hostmakedepends="python3-setuptools python3-wheel"
 depends="python3"
 short_desc="Implements a topological sort algorithm"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="Apache-2.0"
 homepage="https://gitlab.com/ericvsmith/toposort"
 distfiles="${PYPI_SITE}/t/toposort/toposort-${version}.tar.gz"
