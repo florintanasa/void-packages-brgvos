@@ -1,12 +1,12 @@
 # Template file for 'python3-ordered-set'
 pkgname=python3-ordered-set
 version=4.1.0
-revision=1
+revision=2
 build_style=python3-pep517
 hostmakedepends="python3-flit_core"
 depends="python3"
 short_desc="MutableSet that remembers its order, so that every entry has an index"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="MIT"
 homepage="https://github.com/rspeer/ordered-set"
 distfiles="${PYPI_SITE}/o/ordered-set/ordered-set-${version}.tar.gz"
