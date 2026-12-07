@@ -1,12 +1,12 @@
 # Template file for 'python3-schema'
 pkgname=python3-schema
 version=0.7.8
-revision=1
+revision=2
 build_style=python3-pep517
 hostmakedepends="python3-setuptools python3-wheel"
 depends="python3"
 short_desc="Simple data validation library"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="MIT"
 homepage="https://github.com/keleshev/schema"
 distfiles="${PYPI_SITE}/s/schema/schema-${version}.tar.gz"
