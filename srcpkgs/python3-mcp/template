@@ -1,7 +1,7 @@
 # Template file for 'python3-mcp'
 pkgname=python3-mcp
 version=2.3.0
-revision=1
+revision=2
 build_style=python3-pep517
 hostmakedepends="hatchling"
 depends="python3 python3-PyJWT python3-anyio python3-httpx python3-httpx-sse
@@ -10,7 +10,7 @@ depends="python3 python3-PyJWT python3-anyio python3-httpx python3-httpx-sse
  python3-typing_extensions python3-typing-inspection python3-uvicorn
  python3-httpx2 python3-opentelemetry-api python3-mcp-types"
 short_desc="Model Context Protocol Python SDK"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="MIT"
 homepage="https://pypi.org"
 distfiles="${PYPI_SITE}/m/mcp/mcp-${version}.tar.gz"
