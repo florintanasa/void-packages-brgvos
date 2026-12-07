@@ -1,11 +1,11 @@
 # Template file for 'python3-cadquery-ocp-proxy'
 pkgname=python3-cadquery-ocp-proxy
 version=7.9.3.1.1
-revision=1
+revision=2
 hostmakedepends="python3-installer python3-packaging-bootstrap"
 depends="python3"
 short_desc="Proxy package for CadQuery OCP"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="Apache-2.0"
 homepage="https://github.com/CadQuery"
 distfiles="https://files.pythonhosted.org/packages/30/c0/04e9363a99fee892de2776820e3dcf04f8825b6edc9580efe3416c9465a7/cadquery_ocp_proxy-${version}-py3-none-any.whl"
