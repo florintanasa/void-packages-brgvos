@@ -1,12 +1,12 @@
 # Template file for 'rei3'
 pkgname=rei3
 version=3.13.4
-revision=1
+revision=2
 build_style=go
 go_import_path="r3"
 depends="postgresql-client"
 short_desc="Free and open-source low-code application platform"
-maintainer="Florin Tănasă <florin.tanasa@gmail.com>"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="Apache-2.0, BSD-2-Clause, GPL-3.0-only, ISC, MIT"
 homepage="https://rei3.de"
 distfiles="https://github.com/r3-team/r3/archive/refs/tags/v${version}.tar.gz"
