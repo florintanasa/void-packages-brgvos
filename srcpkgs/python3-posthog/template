@@ -1,7 +1,7 @@
 # Template file for 'python3-posthog'
 pkgname=python3-posthog
-version=8.13.0
-revision=2
+version=8.14.0
+revision=1
 build_style=python3-pep517
 hostmakedepends="python3-setuptools python3-wheel"
 depends="python3 python3-dateutil python3-distro python3-requests python3-six python3-typing_extensions python3-urllib3"
@@ -10,7 +10,7 @@ maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="MIT"
 homepage="https://github.com/posthog/posthog-python"
 distfiles="${PYPI_SITE}/p/posthog/posthog-${version}.tar.gz"
-checksum=8fd28306c64a220243f31889f73e20c9dc4125ee44759fd9ee33f1befafcf8ca
+checksum=ce0b5913a5a6b5a60ee1f9e17f7f2f3d26d846268e611280cd09410817d3865f
 
 pre_build() {
 	sed -i 's/setuptools>=83\.0\.0/setuptools>=80.0.0/' pyproject.toml
