@@ -1,0 +1,79 @@
+# Template file for 'mshv'
+pkgname=mshv
+version=2.76.8.29
+revision=1
+_commit=8c93270d6e03a88ab38e5ab3fa8307d77922e96d
+build_style=qmake
+configure_args="MSHV_x86_64.pro"
+hostmakedepends="qt6-base-devel pkg-config"
+makedepends="qt6-base-devel qt6-multimedia-devel qt6-serialport-devel qt6-websockets-devel qt6-tools-devel alsa-lib-devel fftw-devel pulseaudio-devel"
+depends="hicolor-icon-theme desktop-file-utils"
+short_desc="Amateur Radio Software for FT8, FT4, FT2, MSK144, JT65, Q65 and FSK modes"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/LZ2HV/MSHV"
+distfiles="https://github.com/LZ2HV/MSHV/archive/${_commit}.tar.gz"
+
+checksum=651cfe50728e983e0cc1198c1172ac31fd3e6b599acaa89fdcc5c8ecbd1c5eae
+
+pre_configure() {
+	# Inlocuim calea hardcodata /usr/lib64/libasound.so cu -lasound standard
+	sed -i 's|/usr/lib64/libasound.so|-lasound|g; s|/usr/lib/libasound.so|-lasound|g' MSHV_x86_64.pro
+}
+
+do_install() {
+	vmkdir usr/lib/MSHV
+	vinstall bin/MSHV_x86_64 755 usr/lib/MSHV
+	if [ -d bin/settings ]; then
+		vcopy bin/settings usr/lib/MSHV
+	fi
+
+	# Instalam traducerile compilate (.qm), inclusiv limba romana (mshv_roro.qm)
+	vmkdir usr/lib/MSHV/settings/translations
+	vcopy src/HvTranslations/*.qm usr/lib/MSHV/settings/
+	vcopy src/HvTranslations/*.qm usr/lib/MSHV/settings/translations/
+
+	vmkdir usr/bin
+	cat > "${DESTDIR}/usr/bin/mshv" <<-'EOF'
+	#!/bin/sh
+	USER_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/MSHV"
+	mkdir -p "${USER_DIR}"
+
+	if [ ! -f "${USER_DIR}/MSHV_x86_64" ] || [ /usr/lib/MSHV/MSHV_x86_64 -nt "${USER_DIR}/MSHV_x86_64" ]; then
+		cp -f /usr/lib/MSHV/MSHV_x86_64 "${USER_DIR}/MSHV_x86_64"
+		chmod 755 "${USER_DIR}/MSHV_x86_64"
+	fi
+
+	if [ ! -d "${USER_DIR}/settings" ]; then
+		cp -r /usr/lib/MSHV/settings "${USER_DIR}/"
+		chmod -R u+w "${USER_DIR}/settings"
+	elif [ /usr/lib/MSHV/MSHV_x86_64 -nt "${USER_DIR}/settings/resources" ]; then
+		cp -rf /usr/lib/MSHV/settings/resources "${USER_DIR}/settings/"
+		cp -rf /usr/lib/MSHV/settings/translations "${USER_DIR}/settings/" 2>/dev/null || true
+		cp -f /usr/lib/MSHV/settings/*.qm "${USER_DIR}/settings/" 2>/dev/null || true
+		chmod -R u+w "${USER_DIR}/settings"
+	fi
+
+	exec "${USER_DIR}/MSHV_x86_64" "$@"
+	EOF
+	chmod 755 "${DESTDIR}/usr/bin/mshv"
+
+	vinstall bin/settings/resources/ms_ico.png 644 usr/share/pixmaps mshv.png
+	vinstall bin/settings/resources/ms_ico.png 644 usr/share/icons/hicolor/48x48/apps mshv.png
+
+	vmkdir usr/share/applications
+	cat > "${DESTDIR}/usr/share/applications/mshv.desktop" <<-'EOF'
+[Desktop Entry]
+Name=MSHV
+Comment=Amateur Radio Digital Modes (FT8, FT4, FT2, MSK144, JT65, Q65)
+Exec=mshv
+Icon=mshv
+Terminal=false
+Type=Application
+Categories=Network;HamRadio;AudioVideo;
+StartupWMClass=MSHV_x86_64
+EOF
+
+	vlicense COPYING.txt
+}
+
