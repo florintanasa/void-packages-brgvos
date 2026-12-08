@@ -1,7 +1,7 @@
 # Template file for 'prusaslicer'
 pkgname=prusaslicer
 version=2.9.7
-revision=1
+revision=2
 _nanosvg_commit=7aeda550a84c15680f7e55867896c3906299dffb
 _glew_version=2.3.1
 create_wrksrc=yes
@@ -13,7 +13,7 @@ hostmakedepends="cmake ninja pkg-config gettext extra-cmake-modules wayland-prot
 makedepends="wxWidgets-gtk3-devel boost-devel cgal openvdb-devel imath-devel libopenexr-devel
  occt-devel glew-devel nlopt-devel tbb-devel cereal libqhull-devel c-blosc-devel libcurl-devel
  dbus-devel libsecret-devel libspnav-devel openssl-devel eudev-libudev-devel MesaLib-devel
- libwebkit2gtk41-devel gtk+3-devel libquadmath-devel hidapi-devel libbgcode-devel z3-devel gmp-devel gmpxx-devel mpfr-devel"
+ libwebkit2gtk41-devel gtk+3-devel libquadmath-devel hidapi-devel libbgcode-devel z3-devel gmp-devel gmpxx-devel mpfr-devel json-c++"
 depends="desktop-file-utils hicolor-icon-theme shared-mime-info ca-certificates"
 short_desc="G-code generator for 3D printers (RepRap, Makerbot, Ultimaker etc.)"
 maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
@@ -28,7 +28,7 @@ checksum="b0d42aa1c995541dd9028be61e3ec2e05d05fd4c92da28d1a65c7a26b049f478
  b64790f94b926acd7e8f84c5d6000a86cb43967bd1e688b03089079799c9e889"
 
 pre_configure() {
-	# Compilare GLEW cu suport EGL (compatibil cu wxWidgets-gtk3 EGL/Wayland)
+	# Compile GLEW with EGL support (wxWidgets-gtk3 EGL/Wayland compatible)
 	local _glew_dir="${wrksrc}/glew-${_glew_version}"
 	gcc -O2 -fPIC -DGLEW_NO_GLU -DGLEW_EGL -DGLEW_STATIC \
 		-I"${_glew_dir}/include" -c "${_glew_dir}/src/glew.c" -o "${_glew_dir}/glew.o"
@@ -40,89 +40,87 @@ pre_configure() {
 
 	sed -i 's/find_package(OpenCASCADE 7.6.1 REQUIRED)/find_package(OpenCASCADE REQUIRED)/' "${_slicer_dir}/src/occt_wrapper/CMakeLists.txt"
 
-	# Compatibilitate OpenCASCADE >= 7.8 (bibliotecile STEP au fost comasate in TKDESTEP)
+	# OpenCASCADE compatibility >= 7.8 (STEP libraries were merged into TKDESTEP)
 	sed -i -E 's/\b(TKXDESTEP|TKSTEP209|TKSTEPAttr|TKSTEPBase)\b//g; s/\bTKSTEP\b/TKDESTEP/g' "${_slicer_dir}/src/occt_wrapper/CMakeLists.txt"
 
-	cat << EOF > "${_slicer_dir}/cmake/modules/FindGLEW.cmake"
-set(GLEW_FOUND TRUE)
-set(GLEW_INCLUDE_DIRS "${_glew_dir}/include")
-set(GLEW_LIBRARIES "${_glew_dir}/libGLEW.a" "/usr/lib/libEGL.so" "/usr/lib/libOpenGL.so")
-
-if(NOT TARGET GLEW::GLEW)
-    add_library(GLEW::GLEW UNKNOWN IMPORTED)
-    set_target_properties(GLEW::GLEW PROPERTIES
-        IMPORTED_LOCATION "${_glew_dir}/libGLEW.a"
-        INTERFACE_INCLUDE_DIRECTORIES "${_glew_dir}/include"
-        INTERFACE_COMPILE_DEFINITIONS "GLEW_STATIC;GLEW_EGL"
-        INTERFACE_LINK_LIBRARIES "/usr/lib/libEGL.so;/usr/lib/libOpenGL.so"
-    )
-endif()
-EOF
+	# Rename UNKNOWN in BRGV-OS
+	sed -i 's/+UNKNOWN/+BRGV-OS/g' "${_slicer_dir}/version.inc"
 
 	mkdir -p "${_slicer_dir}/cmake/modules"
-	cat << 'EOF' > "${_slicer_dir}/cmake/modules/FindQhull.cmake"
-set(Qhull_FOUND TRUE)
 
-if(NOT TARGET Qhull::qhull_r)
-    add_library(Qhull::qhull_r UNKNOWN IMPORTED)
-    set_target_properties(Qhull::qhull_r PROPERTIES
-        IMPORTED_LOCATION "/usr/lib/libqhull_r.so"
-        INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
-    )
-endif()
+	cat <<- EOF > "${_slicer_dir}/cmake/modules/FindGLEW.cmake"
+	set(GLEW_FOUND TRUE)
+	set(GLEW_INCLUDE_DIRS "${_glew_dir}/include")
+	set(GLEW_LIBRARIES "${_glew_dir}/libGLEW.a" "/usr/lib/libEGL.so" "/usr/lib/libOpenGL.so")
+	if(NOT TARGET GLEW::GLEW)
+		add_library(GLEW::GLEW UNKNOWN IMPORTED)
+		set_target_properties(GLEW::GLEW PROPERTIES
+			IMPORTED_LOCATION "${_glew_dir}/libGLEW.a"
+			INTERFACE_INCLUDE_DIRECTORIES "${_glew_dir}/include"
+			INTERFACE_COMPILE_DEFINITIONS "GLEW_STATIC;GLEW_EGL"
+			INTERFACE_LINK_LIBRARIES "/usr/lib/libEGL.so;/usr/lib/libOpenGL.so"
+		)
+	endif()
+	EOF
 
-if(NOT TARGET Qhull::qhullcpp)
-    add_library(Qhull::qhullcpp UNKNOWN IMPORTED)
-    set_target_properties(Qhull::qhullcpp PROPERTIES
-        IMPORTED_LOCATION "/usr/lib/libqhullcpp.a"
-        INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
-        INTERFACE_LINK_LIBRARIES "Qhull::qhull_r"
-    )
-endif()
-
-if(NOT TARGET Qhull::qhullstatic_r)
-    add_library(Qhull::qhullstatic_r UNKNOWN IMPORTED)
-    set_target_properties(Qhull::qhullstatic_r PROPERTIES
-        IMPORTED_LOCATION "/usr/lib/libqhullstatic_r.a"
-        INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
-    )
-endif()
-EOF
+	cat <<- 'EOF' > "${_slicer_dir}/cmake/modules/FindQhull.cmake"
+	set(Qhull_FOUND TRUE)
+	if(NOT TARGET Qhull::qhull_r)
+		add_library(Qhull::qhull_r UNKNOWN IMPORTED)
+		set_target_properties(Qhull::qhull_r PROPERTIES
+			IMPORTED_LOCATION "/usr/lib/libqhull_r.so"
+			INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
+		)
+	endif()
+	if(NOT TARGET Qhull::qhullcpp)
+		add_library(Qhull::qhullcpp UNKNOWN IMPORTED)
+		set_target_properties(Qhull::qhullcpp PROPERTIES
+			IMPORTED_LOCATION "/usr/lib/libqhullcpp.a"
+			INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
+			INTERFACE_LINK_LIBRARIES "Qhull::qhull_r"
+		)
+	endif()
+	if(NOT TARGET Qhull::qhullstatic_r)
+		add_library(Qhull::qhullstatic_r UNKNOWN IMPORTED)
+		set_target_properties(Qhull::qhullstatic_r PROPERTIES
+			IMPORTED_LOCATION "/usr/lib/libqhullstatic_r.a"
+			INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
+		)
+	endif()
+	EOF
 
 	cat << 'EOF' > "${_slicer_dir}/src/nanosvgrast_impl.cpp"
 #define NANOSVGRAST_IMPLEMENTATION
 #include "nanosvgrast.h"
 EOF
 
-	cat << EOF > "${_slicer_dir}/cmake/modules/FindNanoSVG.cmake"
-set(NanoSVG_FOUND TRUE)
-set(NANOSVG_INCLUDE_DIRS "${_nanosvg_inc}")
-
-if(NOT TARGET NanoSVG::nanosvg)
-    add_library(NanoSVG::nanosvg INTERFACE IMPORTED)
-    set_target_properties(NanoSVG::nanosvg PROPERTIES
-        INTERFACE_INCLUDE_DIRECTORIES "${_nanosvg_inc}"
-    )
-endif()
-if(NOT TARGET NanoSVG::nanosvgrast)
-    add_library(NanoSVG::nanosvgrast INTERFACE IMPORTED)
-    set_target_properties(NanoSVG::nanosvgrast PROPERTIES
-        INTERFACE_INCLUDE_DIRECTORIES "${_nanosvg_inc}"
-        INTERFACE_SOURCES "${_slicer_dir}/src/nanosvgrast_impl.cpp"
-    )
-endif()
-EOF
-
+	cat <<- EOF > "${_slicer_dir}/cmake/modules/FindNanoSVG.cmake"
+	set(NanoSVG_FOUND TRUE)
+	set(NANOSVG_INCLUDE_DIRS "${_nanosvg_inc}")
+	if(NOT TARGET NanoSVG::nanosvg)
+		add_library(NanoSVG::nanosvg INTERFACE IMPORTED)
+		set_target_properties(NanoSVG::nanosvg PROPERTIES
+			INTERFACE_INCLUDE_DIRECTORIES "${_nanosvg_inc}"
+		)
+	endif()
+	if(NOT TARGET NanoSVG::nanosvgrast)
+		add_library(NanoSVG::nanosvgrast INTERFACE IMPORTED)
+		set_target_properties(NanoSVG::nanosvgrast PROPERTIES
+			INTERFACE_INCLUDE_DIRECTORIES "${_nanosvg_inc}"
+			INTERFACE_SOURCES "${_slicer_dir}/src/nanosvgrast_impl.cpp"
+		)
+	endif()
+	EOF
 
 	mkdir -p "${_slicer_dir}/src/nanosvg"
 	find "${_nanosvg_inc}" -name "*.h" -exec cp {} "${_slicer_dir}/src/nanosvg/" \;
 	find "${_nanosvg_inc}" -name "*.h" -exec cp {} "${_slicer_dir}/src/" \;
 
-	# Compatibilitate CGAL 6.x (property_map returneaza std::optional, AABB_traits -> AABB_traits_3)
+	# CGAL 6.x compatibility (property_map returns std::optional, AABB_traits -> AABB_traits_3)
 	sed -i 's/\.property_map<\([^>]*\)>(\([^)]*\))\.first/\.property_map<\1>(\2)\.value()/g' "${_slicer_dir}/src/libslic3r/CutSurface.cpp"
 	sed -i 's/CGAL::AABB_traits</CGAL::AABB_traits_3</g' "${_slicer_dir}/src/libslic3r/CutSurface.cpp"
 
-	# Compatibilitate Boost >= 1.88 (Boost.Process v1)
+	# Boost compatibility >= 1.88 (Boost.Process v1)
 	sed -i 's|#include <boost/process.hpp>|#include <boost/process/v1.hpp>|g' \
 		"${_slicer_dir}/src/libslic3r/GCode/PostProcessor.cpp" \
 		"${_slicer_dir}/src/slic3r/GUI/RemovableDriveManager.cpp"
@@ -137,11 +135,11 @@ EOF
 		"${_slicer_dir}/src/slic3r/GUI/RemovableDriveManager.cpp" \
 		"${_slicer_dir}/src/slic3r/Utils/Process.cpp"
 
-	# Compatibilitate Boost >= 1.87 (io_service -> io_context)
+	# Boost Compatibility >= 1.87 (io_service -> io_context)
 	find "${_slicer_dir}/src" -type f \( -name "*.cpp" -o -name "*.hpp" \) \
 		-exec sed -i 's|#include <boost/asio/io_service.hpp>|#include <boost/asio/io_context.hpp>|g; s/\bio_service\b/io_context/g' {} +
 
-	# Compatibilitate Boost >= 1.87 in Bonjour.cpp (post & steady_timer)
+	# Boost compatibility >= 1.87 in Bonjour.cpp (post & steady_timer)
 	sed -i 's|#include <boost/asio/deadline_timer.hpp>|#include <boost/asio/steady_timer.hpp>\n#include <boost/asio/post.hpp>|g' \
 		"${_slicer_dir}/src/slic3r/Utils/Bonjour.cpp"
 	sed -i 's|io_context->post(|boost::asio::post(*io_context, |g' \
@@ -151,10 +149,9 @@ EOF
 	sed -i 's|timer\.expires_from_now(boost::posix_time::seconds(\([^)]*\)))|timer.expires_after(std::chrono::seconds(\1))|g' \
 		"${_slicer_dir}/src/slic3r/Utils/Bonjour.cpp"
 
-	# Compatibilitate Boost >= 1.87 in TCPConsole.cpp (endpoints->endpoint() -> endpoints.begin()->endpoint())
+	# Boost compatibility >= 1.87 in TCPConsole.cpp (endpoints->endpoint() -> endpoints.begin()->endpoint())
 	sed -i 's|endpoints->endpoint()|endpoints.begin()->endpoint()|g' \
 		"${_slicer_dir}/src/slic3r/Utils/TCPConsole.cpp"
-
 }
 
 do_build() {
@@ -170,8 +167,19 @@ post_install() {
 	cat > "${DESTDIR}/usr/bin/prusa-slicer" <<-'EOF'
 	#!/bin/sh
 	export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}"
-	export GDK_BACKEND="${GDK_BACKEND:-x11}"
 	export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
+
+	if [ -n "${WAYLAND_DISPLAY}" ]; then
+		export GDK_BACKEND="${GDK_BACKEND:-wayland}"
+	fi
+
+	# On NVIDIA, wxGLCanvas (EGL) falls on llvmpipe or renders empty; we are forcing Mesa Zink over Vulkan
+if lsmod | grep -q '^nvidia_drm '; then
+	export __EGL_VENDOR_LIBRARY_FILENAMES="${__EGL_VENDOR_LIBRARY_FILENAMES:-/usr/share/glvnd/egl_vendor.d/50_mesa.json}"
+	export MESA_LOADER_DRIVER_OVERRIDE="${MESA_LOADER_DRIVER_OVERRIDE:-zink}"
+	export GALLIUM_DRIVER="${GALLIUM_DRIVER:-zink}"
+fi
+
 	exec /usr/lib/PrusaSlicer/prusa-slicer.bin "$@"
 	EOF
 	chmod 755 "${DESTDIR}/usr/bin/prusa-slicer"
