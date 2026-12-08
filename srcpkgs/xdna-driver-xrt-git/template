@@ -1,12 +1,12 @@
 # Template file for 'xdna-driver-xrt-git'
 pkgname=xdna-driver-xrt-git
-version=2026.12.05.0
+version=2026.12.08.0
 revision=1
 _branch=main
-_commit=e6ae67ce22fabf8d9977036755ac3e20f15af307
+_commit=82e6f324dc7702f06919cba4758fda482f3ca22d
 build_style=cmake
 configure_args="-DXRT_NPU_BUILD=ON -DXRT_BUILD_TOOLS=ON -DXRT_ENABLE_ACCEL=ON -DCMAKE_INSTALL_LIBDIR=lib"
-hostmakedepends="cmake pkg-config git tar protobuf wget python3-yaml python3-Markdown python3-Jinja2"
+hostmakedepends="cmake pkg-config git tar protobuf wget python3-yaml python3-Markdown python3-Jinja2 python3-packaging-bootstrap"
 makedepends="opencl-headers boost-devel rapidjson ocl-icd-devel systemtap-devel libdrm-devel ncurses-devel openssl-devel protobuf-devel libuuid-devel libcurl-devel python3-devel python3-pybind11"
 short_desc="Xilinx Runtime (XRT) tailored for AMD XDNA NPU native driver"
 maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
