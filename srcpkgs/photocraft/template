@@ -1,6 +1,6 @@
 # Template for 'photocraft'
 pkgname=photocraft
-version=0.24.1
+version=0.24.2
 revision=1
 build_style=cargo
 make_build_args="-p photocraft -p photocraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/photocraft"
 distfiles="https://github.com/storytold/photocraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=025da6a95a42e464fbe6807ed94c6d3787a738d1e44f46176bd8b5e3542295c8
+checksum=80049bb557843d9bc0b14ffefec55c0e4438c3d0739e9c7857344d28f5ff4fc2
 
 do_install() {
 	# 1. Install application binaries directly from target release (prevents double compilation)
