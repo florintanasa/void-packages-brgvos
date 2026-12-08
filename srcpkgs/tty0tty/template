@@ -1,0 +1,42 @@
+# Template file for 'tty0tty'
+pkgname=tty0tty
+version=2026.12.08.0
+revision=1
+_commit=e6334d0cbd5a7956571cd6c01181e3992732af8e
+build_wrksrc="pts"
+build_style=gnu-makefile
+depends="tty0tty-dkms-${version}_${revision}"
+short_desc="Linux null modem emulator (pts utility and udev rules)"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-only"
+homepage="https://github.com/freemed/tty0tty"
+distfiles="https://github.com/freemed/tty0tty/archive/${_commit}.tar.gz"
+
+checksum=b812fe4f5cae242e3e3ec28a24a92eab2eaf597abd93c9631d705047a27bc353
+
+do_install() {
+	vbin tty0tty
+	vinstall "${wrksrc}/module/50-tty0tty.rules" 644 usr/lib/udev/rules.d
+	vmkdir usr/lib/modules-load.d
+	echo "tty0tty" > "${DESTDIR}/usr/lib/modules-load.d/tty0tty.conf"
+	vlicense "${wrksrc}/COPYING"
+}
+
+tty0tty-dkms_package() {
+	depends="dkms"
+	short_desc+=" - DKMS kernel module"
+	dkms_modules="tty0tty ${version}"
+	pkg_install() {
+		vmkdir "usr/src/tty0tty-${version}"
+		vcopy "${wrksrc}/module/tty0tty.c" "usr/src/tty0tty-${version}"
+		vcopy "${wrksrc}/module/Makefile" "usr/src/tty0tty-${version}"
+		cat > "${PKGDESTDIR}/usr/src/tty0tty-${version}/dkms.conf" <<-EOF
+		PACKAGE_NAME="tty0tty"
+		PACKAGE_VERSION="${version}"
+		BUILT_MODULE_NAME[0]="tty0tty"
+		DEST_MODULE_LOCATION[0]="/kernel/drivers/tty"
+		AUTOINSTALL="yes"
+		MAKE[0]="make -C \${kernel_source_dir} M=\${dkms_tree}/\${PACKAGE_NAME}/\${PACKAGE_VERSION}/build modules"
+		EOF
+	}
+}

@@ -1,0 +1,5 @@
+case "$ACTION" in
+pre)
+	modprobe -r tty0tty >/dev/null 2>&1 || true
+	;;
+esac
