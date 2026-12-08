@@ -4708,3 +4708,6 @@ libspread-sheet-widget.so.0 spread-sheet-widget-0.10_1
 libmumps_seq.so.5 mumps-seq-5.9.1_1
 libqjs.so.0 libquickjs-ng-0.18.0_1
 libsstp_api-0.so sstp-client-1.0.20_1
+libbgcode_binarize.so.0.3.0 libbgcode-2026.12.07.0_1
+libbgcode_convert.so.0.3.0 libbgcode-2026.12.07.0_1
+libbgcode_core.so.0.3.0 libbgcode-2026.12.07.0_1

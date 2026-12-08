@@ -1,0 +1,181 @@
+# Template file for 'prusaslicer'
+pkgname=prusaslicer
+version=2.9.7
+revision=1
+_nanosvg_commit=7aeda550a84c15680f7e55867896c3906299dffb
+_glew_version=2.3.1
+create_wrksrc=yes
+build_wrksrc="PrusaSlicer-version_${version}"
+build_style=cmake
+configure_args="-DSLIC3R_WX_STABLE=ON -DSLIC3R_GTK=3 -DSLIC3R_PCH=ON -DwxWidgets_CONFIG_EXECUTABLE=/usr/bin/wx-config-gtk3
+ -DSLIC3R_BUILD_TESTS=OFF -DSLIC3R_STATIC=OFF -DSLIC3R_FHS=ON -DOPENVDB_FIND_MODULE_PATH=/usr/lib/cmake/OpenVDB -DSLIC3R_BUILD_ID="PrusaSlicer-${version}+BRGV-OS""
+hostmakedepends="cmake ninja pkg-config gettext extra-cmake-modules wayland-protocols"
+makedepends="wxWidgets-gtk3-devel boost-devel cgal openvdb-devel imath-devel libopenexr-devel
+ occt-devel glew-devel nlopt-devel tbb-devel cereal libqhull-devel c-blosc-devel libcurl-devel
+ dbus-devel libsecret-devel libspnav-devel openssl-devel eudev-libudev-devel MesaLib-devel
+ libwebkit2gtk41-devel gtk+3-devel libquadmath-devel hidapi-devel libbgcode-devel z3-devel gmp-devel gmpxx-devel mpfr-devel"
+depends="desktop-file-utils hicolor-icon-theme shared-mime-info ca-certificates"
+short_desc="G-code generator for 3D printers (RepRap, Makerbot, Ultimaker etc.)"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="AGPL-3.0-only, Zlib"
+homepage="https://www.prusa3d.com/"
+distfiles="https://github.com/prusa3d/PrusaSlicer/archive/refs/tags/version_${version}.tar.gz
+ https://github.com/fltk/nanosvg/archive/${_nanosvg_commit}.tar.gz
+ https://github.com/nigels-com/glew/releases/download/glew-${_glew_version}/glew-${_glew_version}.tgz"
+
+checksum="b0d42aa1c995541dd9028be61e3ec2e05d05fd4c92da28d1a65c7a26b049f478
+ e25981df315f16b2be7c4b2a9f1dc644a717b811b5d5a33884c24e1061225ff0
+ b64790f94b926acd7e8f84c5d6000a86cb43967bd1e688b03089079799c9e889"
+
+pre_configure() {
+	# Compilare GLEW cu suport EGL (compatibil cu wxWidgets-gtk3 EGL/Wayland)
+	local _glew_dir="${wrksrc}/glew-${_glew_version}"
+	gcc -O2 -fPIC -DGLEW_NO_GLU -DGLEW_EGL -DGLEW_STATIC \
+		-I"${_glew_dir}/include" -c "${_glew_dir}/src/glew.c" -o "${_glew_dir}/glew.o"
+	ar rcs "${_glew_dir}/libGLEW.a" "${_glew_dir}/glew.o"
+
+	local _slicer_dir="${wrksrc}/${build_wrksrc}"
+	local _nanosvg_inc="${wrksrc}/nanosvg-${_nanosvg_commit}"
+	ln -s src "${_nanosvg_inc}/nanosvg"
+
+	sed -i 's/find_package(OpenCASCADE 7.6.1 REQUIRED)/find_package(OpenCASCADE REQUIRED)/' "${_slicer_dir}/src/occt_wrapper/CMakeLists.txt"
+
+	# Compatibilitate OpenCASCADE >= 7.8 (bibliotecile STEP au fost comasate in TKDESTEP)
+	sed -i -E 's/\b(TKXDESTEP|TKSTEP209|TKSTEPAttr|TKSTEPBase)\b//g; s/\bTKSTEP\b/TKDESTEP/g' "${_slicer_dir}/src/occt_wrapper/CMakeLists.txt"
+
+	cat << EOF > "${_slicer_dir}/cmake/modules/FindGLEW.cmake"
+set(GLEW_FOUND TRUE)
+set(GLEW_INCLUDE_DIRS "${_glew_dir}/include")
+set(GLEW_LIBRARIES "${_glew_dir}/libGLEW.a" "/usr/lib/libEGL.so" "/usr/lib/libOpenGL.so")
+
+if(NOT TARGET GLEW::GLEW)
+    add_library(GLEW::GLEW UNKNOWN IMPORTED)
+    set_target_properties(GLEW::GLEW PROPERTIES
+        IMPORTED_LOCATION "${_glew_dir}/libGLEW.a"
+        INTERFACE_INCLUDE_DIRECTORIES "${_glew_dir}/include"
+        INTERFACE_COMPILE_DEFINITIONS "GLEW_STATIC;GLEW_EGL"
+        INTERFACE_LINK_LIBRARIES "/usr/lib/libEGL.so;/usr/lib/libOpenGL.so"
+    )
+endif()
+EOF
+
+	mkdir -p "${_slicer_dir}/cmake/modules"
+	cat << 'EOF' > "${_slicer_dir}/cmake/modules/FindQhull.cmake"
+set(Qhull_FOUND TRUE)
+
+if(NOT TARGET Qhull::qhull_r)
+    add_library(Qhull::qhull_r UNKNOWN IMPORTED)
+    set_target_properties(Qhull::qhull_r PROPERTIES
+        IMPORTED_LOCATION "/usr/lib/libqhull_r.so"
+        INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
+    )
+endif()
+
+if(NOT TARGET Qhull::qhullcpp)
+    add_library(Qhull::qhullcpp UNKNOWN IMPORTED)
+    set_target_properties(Qhull::qhullcpp PROPERTIES
+        IMPORTED_LOCATION "/usr/lib/libqhullcpp.a"
+        INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
+        INTERFACE_LINK_LIBRARIES "Qhull::qhull_r"
+    )
+endif()
+
+if(NOT TARGET Qhull::qhullstatic_r)
+    add_library(Qhull::qhullstatic_r UNKNOWN IMPORTED)
+    set_target_properties(Qhull::qhullstatic_r PROPERTIES
+        IMPORTED_LOCATION "/usr/lib/libqhullstatic_r.a"
+        INTERFACE_INCLUDE_DIRECTORIES "/usr/include"
+    )
+endif()
+EOF
+
+	cat << 'EOF' > "${_slicer_dir}/src/nanosvgrast_impl.cpp"
+#define NANOSVGRAST_IMPLEMENTATION
+#include "nanosvgrast.h"
+EOF
+
+	cat << EOF > "${_slicer_dir}/cmake/modules/FindNanoSVG.cmake"
+set(NanoSVG_FOUND TRUE)
+set(NANOSVG_INCLUDE_DIRS "${_nanosvg_inc}")
+
+if(NOT TARGET NanoSVG::nanosvg)
+    add_library(NanoSVG::nanosvg INTERFACE IMPORTED)
+    set_target_properties(NanoSVG::nanosvg PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${_nanosvg_inc}"
+    )
+endif()
+if(NOT TARGET NanoSVG::nanosvgrast)
+    add_library(NanoSVG::nanosvgrast INTERFACE IMPORTED)
+    set_target_properties(NanoSVG::nanosvgrast PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${_nanosvg_inc}"
+        INTERFACE_SOURCES "${_slicer_dir}/src/nanosvgrast_impl.cpp"
+    )
+endif()
+EOF
+
+
+	mkdir -p "${_slicer_dir}/src/nanosvg"
+	find "${_nanosvg_inc}" -name "*.h" -exec cp {} "${_slicer_dir}/src/nanosvg/" \;
+	find "${_nanosvg_inc}" -name "*.h" -exec cp {} "${_slicer_dir}/src/" \;
+
+	# Compatibilitate CGAL 6.x (property_map returneaza std::optional, AABB_traits -> AABB_traits_3)
+	sed -i 's/\.property_map<\([^>]*\)>(\([^)]*\))\.first/\.property_map<\1>(\2)\.value()/g' "${_slicer_dir}/src/libslic3r/CutSurface.cpp"
+	sed -i 's/CGAL::AABB_traits</CGAL::AABB_traits_3</g' "${_slicer_dir}/src/libslic3r/CutSurface.cpp"
+
+	# Compatibilitate Boost >= 1.88 (Boost.Process v1)
+	sed -i 's|#include <boost/process.hpp>|#include <boost/process/v1.hpp>|g' \
+		"${_slicer_dir}/src/libslic3r/GCode/PostProcessor.cpp" \
+		"${_slicer_dir}/src/slic3r/GUI/RemovableDriveManager.cpp"
+	sed -i 's|namespace process = boost::process;|namespace process = boost::process::v1;|g' \
+		"${_slicer_dir}/src/libslic3r/GCode/PostProcessor.cpp" \
+		"${_slicer_dir}/src/slic3r/GUI/RemovableDriveManager.cpp"
+	sed -i 's|#include <boost/process/spawn.hpp>|#include <boost/process/v1/spawn.hpp>|g' \
+		"${_slicer_dir}/src/slic3r/Utils/Process.cpp"
+	sed -i 's|#include <boost/process/args.hpp>|#include <boost/process/v1/args.hpp>|g' \
+		"${_slicer_dir}/src/slic3r/Utils/Process.cpp"
+	sed -i 's|boost::process::|boost::process::v1::|g' \
+		"${_slicer_dir}/src/slic3r/GUI/RemovableDriveManager.cpp" \
+		"${_slicer_dir}/src/slic3r/Utils/Process.cpp"
+
+	# Compatibilitate Boost >= 1.87 (io_service -> io_context)
+	find "${_slicer_dir}/src" -type f \( -name "*.cpp" -o -name "*.hpp" \) \
+		-exec sed -i 's|#include <boost/asio/io_service.hpp>|#include <boost/asio/io_context.hpp>|g; s/\bio_service\b/io_context/g' {} +
+
+	# Compatibilitate Boost >= 1.87 in Bonjour.cpp (post & steady_timer)
+	sed -i 's|#include <boost/asio/deadline_timer.hpp>|#include <boost/asio/steady_timer.hpp>\n#include <boost/asio/post.hpp>|g' \
+		"${_slicer_dir}/src/slic3r/Utils/Bonjour.cpp"
+	sed -i 's|io_context->post(|boost::asio::post(*io_context, |g' \
+		"${_slicer_dir}/src/slic3r/Utils/Bonjour.cpp"
+	sed -i 's|asio::deadline_timer|asio::steady_timer|g' \
+		"${_slicer_dir}/src/slic3r/Utils/Bonjour.cpp"
+	sed -i 's|timer\.expires_from_now(boost::posix_time::seconds(\([^)]*\)))|timer.expires_after(std::chrono::seconds(\1))|g' \
+		"${_slicer_dir}/src/slic3r/Utils/Bonjour.cpp"
+
+	# Compatibilitate Boost >= 1.87 in TCPConsole.cpp (endpoints->endpoint() -> endpoints.begin()->endpoint())
+	sed -i 's|endpoints->endpoint()|endpoints.begin()->endpoint()|g' \
+		"${_slicer_dir}/src/slic3r/Utils/TCPConsole.cpp"
+
+}
+
+do_build() {
+	cmake --build "${wrksrc}/${build_wrksrc}/build" -j10
+}
+
+post_install() {
+	vmkdir usr/lib/PrusaSlicer
+	mv "${DESTDIR}/usr/bin/OCCTWrapper.so" "${DESTDIR}/usr/lib/PrusaSlicer/"
+	mv "${DESTDIR}/usr/bin/prusa-slicer" "${DESTDIR}/usr/lib/PrusaSlicer/prusa-slicer.bin"
+	ln -sf /usr/lib/PrusaSlicer/prusa-slicer.bin "${DESTDIR}/usr/lib/PrusaSlicer/prusa-gcodeviewer"
+
+	cat > "${DESTDIR}/usr/bin/prusa-slicer" <<-'EOF'
+	#!/bin/sh
+	export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}"
+	export GDK_BACKEND="${GDK_BACKEND:-x11}"
+	export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
+	exec /usr/lib/PrusaSlicer/prusa-slicer.bin "$@"
+	EOF
+	chmod 755 "${DESTDIR}/usr/bin/prusa-slicer"
+
+	vlicense "${wrksrc}/${build_wrksrc}/LICENSE"
+	vlicense "${wrksrc}/nanosvg-${_nanosvg_commit}/LICENSE.txt" LICENSE.nanosvg
+}
