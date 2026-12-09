@@ -1,0 +1,57 @@
+# Template file for 'simulide1'
+pkgname=simulide1
+version=1.1.0
+revision=1
+build_wrksrc="build_XX"
+build_style=qmake
+hostmakedepends="qt5-qmake qt5-host-tools unzip"
+makedepends="qt5-devel qt5-svg-devel qt5-serialport-devel
+ qt5-multimedia-devel qt5-script-devel"
+depends="arduino-cli"
+short_desc="Real Time Electronic Circuit Simulator (1.1.0 stable series)"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-or-later"
+homepage="https://simulide.com"
+distfiles="https://simulide.com/p/fls/SimulIDE_${version}-SR2_Sources.zip"
+
+checksum=52fddf9ae3a614f6faa0b78cb0e925a7421e0065eea33ee32551ed2100127ca4
+nostrip=yes
+
+do_install() {
+	vmkdir usr/bin
+	vmkdir usr/lib/simulide1
+	vmkdir usr/share/icons/hicolor/128x128/apps
+	vmkdir usr/share/applications
+
+	# Copiază resursele (data, examples, translations etc.) în /usr/lib/simulide1
+	vcopy ${wrksrc}/resources/* usr/lib/simulide1/
+
+	# Instalează binarul compilat în /usr/lib/simulide1
+	for _dir in "${wrksrc}/build_XX/executables"/SimulIDE_*; do
+		vinstall "${_dir}/simulide" 0755 usr/lib/simulide1
+	done
+
+	# Creează symlink în /usr/bin/simulide1 (SimulIDE își caută data/ lângă binar)
+	ln -sf ../lib/simulide1/simulide "${DESTDIR}/usr/bin/simulide1"
+
+	# Wrapper pentru arduino-cli compatibil cu structura Arduino IDE 2.x asteptata de SimulIDE
+	vmkdir usr/lib/simulide1/arduino-cli/resources/app
+	ln -sf /usr/bin/arduino-cli \
+		"${DESTDIR}/usr/lib/simulide1/arduino-cli/resources/app/arduino-cli"
+
+	# Iconiță și fișier .desktop dedicat pentru SimulIDE 1.1.0
+	vinstall ${wrksrc}/resources/icons/simulide.png 0644 \
+		usr/share/icons/hicolor/128x128/apps simulide1.png
+
+	cat > "${DESTDIR}/usr/share/applications/simulide1.desktop" <<-'EOF'
+	[Desktop Entry]
+	Name=SimulIDE 1.1.0
+	Comment=Real Time Electronic Circuit Simulator
+	Exec=simulide1 %f
+	Terminal=false
+	Type=Application
+	Categories=Electronics;Engineering;Science;
+	Icon=simulide1
+	StartupWMClass=simulide
+	EOF
+}
