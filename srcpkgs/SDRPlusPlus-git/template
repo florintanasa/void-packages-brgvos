@@ -19,7 +19,7 @@ makedepends="fftw-devel glfw-devel volk-devel libzstd-devel glew-devel libusb-de
 short_desc="Open source SDR software (git snapshot)"
 maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="GPL-3.0-only"
-homepage="https://github.com"
+homepage="https://www.sdrpp.org/"
 distfiles="https://github.com/AlexandreRouma/SDRPlusPlus/archive/${_commit}.tar.gz"
 
 checksum=355618f6590ed5b1bd6ed1401aa12383983758a65915b607532763eb901fc001
