@@ -1,0 +1,27 @@
+# Template file for 'SDRPlusPlus-git'
+pkgname=SDRPlusPlus-git
+version=2026.12.09.0
+revision=1
+_commit=bad387c032d7299b6927a0c462cf98eaedaba835
+build_style=cmake
+configure_args="
+ -DOPT_BUILD_PLUTOSDR_SOURCE=OFF
+ -DOPT_BUILD_FOBOSSDR_SOURCE=OFF
+ -DOPT_BUILD_BLADERF_SOURCE=OFF
+ -DOPT_BUILD_SOAPY_SOURCE=ON
+ -DOPT_BUILD_M17_DECODER=ON
+ -DOPT_BUILD_NEW_PORTAUDIO_SINK=ON
+ -DOPT_BUILD_PORTAUDIO_SINK=OFF"
+hostmakedepends="pkg-config"
+makedepends="fftw-devel glfw-devel volk-devel libzstd-devel glew-devel libusb-devel
+ librtlsdr-devel SoapySDR-devel libairspy-devel libairspyhf-devel libhackrf-devel
+ portaudio-devel rtaudio-devel alsa-lib-devel pulseaudio-devel jack-devel codec2-devel"
+short_desc="Open source SDR software (git snapshot)"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-only"
+homepage="https://www.sdrpp.org/"
+distfiles="https://github.com/AlexandreRouma/SDRPlusPlus/archive/${_commit}.tar.gz"
+
+checksum=355618f6590ed5b1bd6ed1401aa12383983758a65915b607532763eb901fc001
+conflicts="SDRPlusPlus>=0"
+noshlibprovides="libsdrpp_core.so"

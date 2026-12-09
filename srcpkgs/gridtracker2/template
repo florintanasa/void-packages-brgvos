@@ -1,0 +1,68 @@
+# Template file for 'gridtracker2'
+pkgname=gridtracker2
+version=2026.12.02.0
+revision=1
+_commit=4aa394f227786633073e8e4af2e5b290599aa09b
+hostmakedepends="nodejs pkg-config python3"
+makedepends="electron35-devel eudev-libudev-devel"
+depends="electron35"
+short_desc="Amateur Radio companion app for WSJT-X, JTDX and MSHV"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="BSD-3-Clause"
+homepage="https://gridtracker.org/"
+distfiles="https://gitlab.com/gridtracker.org/gridtracker2/-/archive/$_commit/$_commit.tar.gz"
+
+checksum=c49a5742ad47e1e0c30747d0f20ddb6d43a3d5978d5fa251eda50001c0bcd932
+
+do_build() {
+	export ELECTRON_SKIP_BINARY_DOWNLOAD=1
+
+	# Instalam dependentele fara scriptul postinstall (care incearca sa descarce binarul electron)
+	npm install --ignore-scripts
+
+	# Recompilam modulul nativ serialport pentru electron 35.7.2 (descarca automat headerele corecte)
+	npx @electron/rebuild -v 35.7.2 -m .
+
+	# Impachetam aplicatia in dist/linux-unpacked folosind electron35 din sistem
+	npx electron-builder --linux dir --x64 \
+		-c.electronDist=/usr/lib/electron35 \
+		-c.electronVersion=35.7.2
+}
+
+do_install() {
+	vmkdir usr/lib/gridtracker2
+	vcopy dist/linux-unpacked/resources/* usr/lib/gridtracker2/
+	# Eliminam binarele precompilate pentru Android (libc++_shared.so, liblog.so) si musl
+	find "${DESTDIR}/usr/lib/gridtracker2" -type d \( -name "android-*" -o -name "*musl*" -o -name "win32-*" -o -name "darwin-*" -o -name "linux-arm*" \) -exec rm -rf {} +
+	find "${DESTDIR}/usr/lib/gridtracker2" -name "*.musl.node" -delete
+
+
+	vmkdir usr/bin
+	cat > "${DESTDIR}/usr/bin/gridtracker2" <<-'EOF'
+	#!/bin/sh
+	exec electron35 /usr/lib/gridtracker2/app.asar "$@"
+	EOF
+	chmod 755 "${DESTDIR}/usr/bin/gridtracker2"
+
+	# Cautam iconita din surse sau resources
+	_ico=$(find build resources src -type f \( -name "*icon*.png" -o -name "*gridtracker*.png" \) 2>/dev/null | head -n 1)
+	if [ -n "${_ico}" ]; then
+		vinstall "${_ico}" 644 usr/share/pixmaps gridtracker2.png
+		vinstall "${_ico}" 644 usr/share/icons/hicolor/256x256/apps gridtracker2.png
+	fi
+
+	vmkdir usr/share/applications
+	cat > "${DESTDIR}/usr/share/applications/gridtracker2.desktop" <<-'EOF'
+	[Desktop Entry]
+	Name=GridTracker2
+	Comment=Amateur Radio Companion for WSJT-X, JTDX and MSHV
+	Exec=gridtracker2
+	Icon=gridtracker2
+	Terminal=false
+	Type=Application
+	Categories=Network;HamRadio;Geography;
+	StartupWMClass=GridTracker2
+	EOF
+
+	vlicense LICENSE
+}
