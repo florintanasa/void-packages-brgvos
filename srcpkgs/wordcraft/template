@@ -1,6 +1,6 @@
 # Template for 'wordcraft'
 pkgname=wordcraft
-version=0.20.1
+version=0.21.0
 revision=1
 build_style=cargo
 make_build_args="-p wordcraft -p wordcraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/wordcraft"
 distfiles="https://github.com/storytold/wordcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=591acb9da7bda62b7f1027d2489676c7244a677371da760581b861ecf57cc143
+checksum=6d7a035b9cee94366cb95ff28b22de73c1cd53304bbfa6a3d65da93f8d378ec8
 
 do_install() {
 	# 1. Install application binaries directly from target release (prevents double compilation)
