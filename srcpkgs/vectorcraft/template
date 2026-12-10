@@ -1,6 +1,6 @@
 # Template for 'vectorcraft'
 pkgname=vectorcraft
-version=0.25.2
+version=0.25.3
 revision=1
 build_style=cargo
 make_build_args="-p vectorcraft -p vectorcraft-cli"
@@ -11,7 +11,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/vectorcraft"
 distfiles="https://github.com/storytold/vectorcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=058613ea676a1c231dff060f94641caaf0d042fc6e176124f141e55da07abe72
+checksum=deadcf72ba3dff6a95de5d9b84e5198df0ad9e678b304b0608a8db9cb386d066
 
 do_install() {
 	# 1. Install application for Desktop and command line (CLI) 
