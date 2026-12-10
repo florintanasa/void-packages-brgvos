@@ -1,6 +1,6 @@
 # Template for 'materialcraft'
 pkgname=materialcraft
-version=0.4.1
+version=0.5.0
 revision=1
 build_style=cargo
 make_build_args="-p materialcraft -p materialcraft-cli"
@@ -12,7 +12,7 @@ homepage="https://getartcraft.com/apps/materialcraft"
 
 distfiles="https://github.com/storytold/materialcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=854f2e3b57a7d19ce62345a3d667b15d88308848cbd6f4e8912eff4e744b2e78
+checksum=0b3f0c69b11eb904e3b611ece4f5ca1f6a7e0a143057b86646af98d2d0634a92
 
 do_install() {
 	# 1. Install application binaries directly from target release (prevents double compilation)
