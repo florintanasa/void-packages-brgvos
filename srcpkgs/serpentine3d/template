@@ -1,7 +1,7 @@
 # Template file for 'serpentine3d'
 pkgname=serpentine3d
-version=0.14.0
-revision=2
+version=0.15.0
+revision=1
 build_style=python3-pep517
 hostmakedepends="python3-setuptools python3-wheel"
 depends="python3 python3-cadquery-ocp python3-pyside6
@@ -15,7 +15,7 @@ license="MIT"
 homepage="https://chisomobanzi.github.io/Serpentine3D"
 distfiles="https://github.com/chisomobanzi/Serpentine3D/archive/refs/tags/v${version}.tar.gz"
 
-checksum=470a178d52ca6783ea392b09ee7852e5f0ee2e5ded5185769ccb820bdae91bb0
+checksum=9b6083a27aa2c26cf0eec4143931530a6d7657d8a4e785a8008b042046155925
 
 pre_build() {
 	python3 -c '
