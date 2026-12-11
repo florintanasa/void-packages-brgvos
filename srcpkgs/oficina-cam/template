@@ -1,0 +1,45 @@
+# Template file for 'oficina-cam'
+pkgname=oficina-cam
+version=0.87.0
+revision=1
+build_wrksrc="src-tauri"
+build_style=cargo
+hostmakedepends="pkg-config nodejs cargo rust"
+makedepends="libwebkit2gtk41-devel gtk+3-devel libsoup3-devel openssl-devel
+ libayatana-appindicator-devel"
+short_desc="Modern 2.5D and 3D CAM software for CNC machining"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://www.oficinacam.com/"
+distfiles="https://github.com/gitalexcampos/oficina-cam/archive/refs/tags/v${version}.tar.gz"
+
+checksum=12cb30e2d2b1845250a49829721df444982197cb1d563e6ded3d423d39ca4924
+
+pre_build() {
+	cd "${wrksrc}"
+	node build-desktop.mjs
+}
+
+post_install() {
+	vlicense "${wrksrc}/LICENSE"
+
+	vinstall "${wrksrc}/src-tauri/icons/32x32.png" 0644 \
+		usr/share/icons/hicolor/32x32/apps oficina-cam.png
+	vinstall "${wrksrc}/src-tauri/icons/128x128.png" 0644 \
+		usr/share/icons/hicolor/128x128/apps oficina-cam.png
+	vinstall "${wrksrc}/src-tauri/icons/128x128@2x.png" 0644 \
+		usr/share/icons/hicolor/256x256/apps oficina-cam.png
+
+	vmkdir usr/share/applications
+	cat > "${DESTDIR}/usr/share/applications/oficina-cam.desktop" <<-'EOF'
+	[Desktop Entry]
+	Name=Oficina CAM
+	Comment=Modern 2.5D and 3D CAM software for CNC machining
+	Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 oficina-cam %f
+	Terminal=false
+	Type=Application
+	Categories=Engineering;Graphics;3DGraphics;
+	Icon=oficina-cam
+	StartupWMClass=oficina-cam
+	EOF
+}

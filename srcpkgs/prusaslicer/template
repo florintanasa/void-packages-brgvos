@@ -1,7 +1,7 @@
 # Template file for 'prusaslicer'
 pkgname=prusaslicer
-version=2.9.7
-revision=2
+version=2.9.8
+revision=1
 _nanosvg_commit=7aeda550a84c15680f7e55867896c3906299dffb
 _glew_version=2.3.1
 create_wrksrc=yes
@@ -23,7 +23,7 @@ distfiles="https://github.com/prusa3d/PrusaSlicer/archive/refs/tags/version_${ve
  https://github.com/fltk/nanosvg/archive/${_nanosvg_commit}.tar.gz
  https://github.com/nigels-com/glew/releases/download/glew-${_glew_version}/glew-${_glew_version}.tgz"
 
-checksum="b0d42aa1c995541dd9028be61e3ec2e05d05fd4c92da28d1a65c7a26b049f478
+checksum="3e2e7d4c093511c08e6e53c2edfb73e4d6088a1646ee7e1ef56e6d8c86cea0f1
  e25981df315f16b2be7c4b2a9f1dc644a717b811b5d5a33884c24e1061225ff0
  b64790f94b926acd7e8f84c5d6000a86cb43967bd1e688b03089079799c9e889"
 
