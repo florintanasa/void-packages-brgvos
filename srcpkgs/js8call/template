@@ -1,0 +1,32 @@
+# Template file for 'js8call'
+pkgname=js8call
+version=3.0.3
+revision=1
+build_style=cmake
+hostmakedepends="pkg-config qt6-base"
+makedepends="boost-headers fftw-devel hamlib-devel libusb-devel
+ qt6-base-devel qt6-multimedia-devel qt6-serialport-devel"
+depends="hicolor-icon-theme"
+short_desc="Weak-signal amateur radio keyboard-to-keyboard messaging"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/JS8Call-improved/JS8Call-improved"
+distfiles="https://github.com/JS8Call-improved/JS8Call-improved/archive/refs/tags/v${version}.tar.gz"
+checksum=34385006bb026c387afeaafcb714315b76a35f2beb38e5ae104a85d6961e21a3
+
+do_install() {
+	vbin build/JS8Call js8call
+
+	vsed -e 's|^Exec=JS8Call$|Exec=js8call|' \
+		-e 's|^Icon=js8call_icon$|Icon=js8call|' \
+		-i .github/workflows/misc/JS8Call.desktop
+	vinstall .github/workflows/misc/JS8Call.desktop 644 usr/share/applications js8call.desktop
+
+	vsed -e 's|JS8Call.desktop|js8call.desktop|g' \
+		-i .github/workflows/misc/JS8Call.appdata.xml
+	vinstall .github/workflows/misc/JS8Call.appdata.xml 644 usr/share/metainfo io.github.JS8Call_improved.JS8Call.appdata.xml
+
+	vinstall artwork/icon_128.svg 644 usr/share/icons/hicolor/scalable/apps js8call.svg
+
+	vdoc README.md
+}
