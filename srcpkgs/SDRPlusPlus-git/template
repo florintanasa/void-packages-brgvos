@@ -1,8 +1,8 @@
 # Template file for 'SDRPlusPlus-git'
 pkgname=SDRPlusPlus-git
-version=2026.12.09.0
+version=2026.12.13.0
 revision=1
-_commit=bad387c032d7299b6927a0c462cf98eaedaba835
+_commit=052167962dbf9adc2a02825f2f428e7613255d50
 build_style=cmake
 configure_args="
  -DOPT_BUILD_PLUTOSDR_SOURCE=OFF
@@ -22,6 +22,11 @@ license="GPL-3.0-only"
 homepage="https://www.sdrpp.org/"
 distfiles="https://github.com/AlexandreRouma/SDRPlusPlus/archive/${_commit}.tar.gz"
 
-checksum=355618f6590ed5b1bd6ed1401aa12383983758a65915b607532763eb901fc001
+checksum=5ecb66300e9f41785d69dbc9a45ad0afd99c3f4decea9df45c7d181c8c037ddf
 conflicts="SDRPlusPlus>=0"
 noshlibprovides="libsdrpp_core.so"
+
+post_install() {
+	vmkdir usr/lib/modprobe.d
+	echo "blacklist dvb_usb_rtl28xxu" > "${DESTDIR}/usr/lib/modprobe.d/librtlsdr.conf"
+}
