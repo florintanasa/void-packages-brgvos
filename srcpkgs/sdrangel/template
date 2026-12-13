@@ -1,0 +1,38 @@
+# Template file for 'sdrangel'
+pkgname=sdrangel
+version=8.3.0
+revision=1
+build_style=cmake
+configure_args="-DENABLE_QT6=ON -DARCH_OPT= -DENABLE_LTO=OFF
+ -DENABLE_BLADERF=OFF -DENABLE_PERSEUS=OFF -DENABLE_XTRX=OFF
+ -DENABLE_SDRPLAY=OFF -DENABLE_MIRISDR=OFF
+ -DQT_SKIP_AUTO_PLUGIN_INCLUSION=ON"
+hostmakedepends="pkg-config qt6-base"
+ makedepends="boost-devel codec2-devel faad2-devel fdk-aac-devel ffmpeg-devel
+ fftw-devel hamlib-devel hidapi-devel libairspy-devel libairspyhf-devel libflac-devel
+ libhackrf-devel libiio-devel libopencv-devel librtlsdr-devel libusb-devel
+ LimeSuite-devel opus-devel qt6-base-devel qt6-base-private-devel qt6-charts-devel
+ qt6-declarative-devel qt6-location-devel qt6-multimedia-devel
+ qt6-position-devel qt6-scxml-devel qt6-serialport-devel qt6-speech-devel
+ qt6-svg-devel qt6-websockets-devel rnnoise-devel SoapySDR-devel uhd-devel
+ zlib-devel"
+short_desc="SDR transceiver software for various SDR devices"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-or-later"
+homepage="https://www.sdrangel.org"
+distfiles="https://github.com/f4exb/sdrangel/archive/refs/tags/v${version}.tar.gz"
+
+checksum=301d9c512c98c5df1a3f70291fa452294328eb1d2b43ae8ea59a9f1a4721f032
+
+pre_configure() {
+	vsed -i 's|path.substr(0, slash + 1) + "tools.json"|"/usr/share/sdrangel/tools.json"|g' \
+		plugins/feature/mcpserver/bridge/main.cpp
+}
+
+post_install() {
+	if [ -f "${DESTDIR}/usr/bin/tools.json" ]; then
+		vmkdir usr/share/sdrangel
+		mv "${DESTDIR}/usr/bin/tools.json" "${DESTDIR}/usr/share/sdrangel/"
+	fi
+	rm -f "${DESTDIR}/usr/bin/"*.mcpb
+}
