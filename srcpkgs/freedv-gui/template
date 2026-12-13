@@ -1,0 +1,77 @@
+# Template file for 'freedv-gui'
+pkgname=freedv-gui
+version=2.4.1
+revision=1
+build_style=cmake
+make_cmd=make
+hostmakedepends="cmake pkg-config autoconf automake libtool gettext nasm tar"
+makedepends="wxWidgets-gtk3-devel hamlib-devel libsndfile-devel speexdsp-devel
+ libsamplerate-devel pulseaudio-devel openssl-devel libebur128-devel"
+short_desc="GUI for FreeDV, an open source digital voice mode for HF radio"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="LGPL-2.1-only"
+homepage="https://freedv.org"
+_rade_commit=f80d1cb6c7be091345edf5eae3bef872c74ed199
+_opus_commit=940d4e5af64351ca8ba8390df3f555484c567fbb
+_rnnoise_commit=8b12912d0e4a4503ca7d83fd1111f00f7e8298e8
+_rnnoise_model=rnnoise_data-0a8755f8e2d834eff6a54714ecc7d75f9932e845df35f8b59bc52a7cfe6e8b37.tar.gz
+_opus_model=opus_data-4ed9445b96698bad25d852e912b41495ddfa30c8dbc8a55f9cde5826ed793453.tar.gz
+distfiles="https://github.com/freedv/freedv-gui/archive/v${version}.tar.gz>freedv-gui-${version}.tar.gz
+ https://github.com/freedv/freedv-backend/archive/v1.0.1.tar.gz>freedv-backend-1.0.1.tar.gz
+ https://github.com/freedv/rade_c/archive/${_rade_commit}.tar.gz>rade_c-f80d1cb.tar.gz
+ https://github.com/xiph/opus/archive/${_opus_commit}.tar.gz>opus-940d4e5.tar.gz
+ https://github.com/freedv/rnnoise/archive/${_rnnoise_commit}.tar.gz>rnnoise-8b12912.tar.gz
+ https://media.xiph.org/rnnoise/models/${_rnnoise_model}
+ https://media.xiph.org/opus/models/${_opus_model}"
+
+checksum="28a0c6cbb42e2bfe0abbeabfc69c89d138194df55e96a4526bcdff881e993483
+ 4137e0d37ba03edbddc2c7634b90fc31b50e316e711316a08809703d886d9576
+ c95db666635613fc647d412d858d0c0c6f47dc831b364b5ddac27b8f40601151
+ 285c74f5130ee074f123aaad81cd52c2fc8db653ee130941afafe3ee0ae8cec2
+ 24868cb0d74590594084c19b8e1a075d837342df78ea74b991e8b3835922a866
+ 0a8755f8e2d834eff6a54714ecc7d75f9932e845df35f8b59bc52a7cfe6e8b37
+ 4ed9445b96698bad25d852e912b41495ddfa30c8dbc8a55f9cde5826ed793453"
+
+skip_extraction="freedv-backend-1.0.1.tar.gz rade_c-f80d1cb.tar.gz opus-940d4e5.tar.gz rnnoise-8b12912.tar.gz ${_rnnoise_model} ${_opus_model}"
+
+post_extract() {
+	mkdir -p "${XBPS_BUILDDIR}/freedv-backend" "${XBPS_BUILDDIR}/rade_c-src" "${XBPS_BUILDDIR}/opus-src" "${XBPS_BUILDDIR}/rnnoise-src"
+	vsrcextract -C "${XBPS_BUILDDIR}/freedv-backend" freedv-backend-1.0.1.tar.gz
+	vsrcextract -C "${XBPS_BUILDDIR}/rade_c-src" rade_c-f80d1cb.tar.gz
+	vsrcextract -C "${XBPS_BUILDDIR}/opus-src" opus-940d4e5.tar.gz
+	vsrcextract -C "${XBPS_BUILDDIR}/rnnoise-src" rnnoise-8b12912.tar.gz
+	cp "${XBPS_SRCDISTDIR}/${pkgname}-${version}/${_rnnoise_model}" "${XBPS_BUILDDIR}/rnnoise-src/"
+	cp "${XBPS_SRCDISTDIR}/${pkgname}-${version}/${_opus_model}" "${XBPS_BUILDDIR}/opus-src/"
+}
+
+pre_configure() {
+	export CMAKE_GENERATOR="Unix Makefiles"
+	configure_args+=" -DwxWidgets_CONFIG_EXECUTABLE=/usr/bin/wx-config-gtk3"
+	configure_args+=" -DFETCHCONTENT_SOURCE_DIR_FREEDV_BACKEND=${XBPS_BUILDDIR}/freedv-backend"
+	configure_args+=" -DFETCHCONTENT_FULLY_DISCONNECTED=ON"
+	sed -i -e "s|SOURCE_DIR rade_src|SOURCE_DIR ${XBPS_BUILDDIR}/rade_c-src|" \
+		-e "s|GIT_REPOSITORY https://github.com/freedv/rade_c|DOWNLOAD_COMMAND \"\"|" \
+		-e "s|GIT_TAG main|UPDATE_COMMAND \"\"|" \
+		-e "s|GIT_SUBMODULES \"\"||" \
+		-e "s|GIT_SUBMODULES_RECURSE NO||" \
+		"${XBPS_BUILDDIR}/freedv-backend/cmake/BuildRADE.cmake"
+	sed -i -e "s|URL \${OPUS_URL}|SOURCE_DIR ${XBPS_BUILDDIR}/opus-src DOWNLOAD_COMMAND \"\" UPDATE_COMMAND \"\"|" \
+		"${XBPS_BUILDDIR}/rade_c-src/cmake/BuildOpus.cmake"
+	sed -i -e "s|GIT_REPOSITORY \${RNNOISE_REPO}|SOURCE_DIR ${XBPS_BUILDDIR}/rnnoise-src|" \
+		-e "s|GIT_TAG \${RNNOISE_GIT_TAG}|DOWNLOAD_COMMAND \"\"|" \
+		-e "s|UPDATE_DISCONNECTED 1|UPDATE_COMMAND \"\"|" \
+		"${XBPS_BUILDDIR}/freedv-backend/cmake/BuildRNNoise.cmake"
+	sed -i -e "s|GIT_REPOSITORY \${RNNOISE_REPO}|SOURCE_DIR ${XBPS_BUILDDIR}/rnnoise-src|" \
+		-e "s|GIT_TAG \${RNNOISE_GIT_TAG}|DOWNLOAD_COMMAND \"\"|" \
+		-e "s|UPDATE_DISCONNECTED 1|UPDATE_COMMAND \"\"|" \
+		-e 's|\$(MAKE)|make|g' \
+		"${XBPS_BUILDDIR}/freedv-backend/cmake/BuildRNNoise.cmake"
+	sed -i "s|\${BINARY_DIR}/build_opus-prefix/src/build_opus|${XBPS_BUILDDIR}/opus-src|g" \
+		"${XBPS_BUILDDIR}/freedv-backend/cmake/BuildRADE.cmake"
+	find . -name "CMakeLists.txt" -exec sed -i 's|-Werror||g' {} +
+}
+
+post_install() {
+	vinstall build/_deps/freedv_backend-build/rade_build/src/librade.so.0.1 755 usr/lib
+	ln -sf librade.so.0.1 "${DESTDIR}/usr/lib/librade.so"
+}
