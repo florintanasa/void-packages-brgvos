@@ -1,7 +1,7 @@
 # Template file for 'freedv-gui'
 pkgname=freedv-gui
 version=2.4.1
-revision=1
+revision=2
 build_style=cmake
 make_cmd=make
 hostmakedepends="cmake pkg-config autoconf automake libtool gettext nasm tar"
@@ -74,4 +74,13 @@ pre_configure() {
 post_install() {
 	vinstall build/_deps/freedv_backend-build/rade_build/src/librade.so.0.1 755 usr/lib
 	ln -sf librade.so.0.1 "${DESTDIR}/usr/lib/librade.so"
+
+	vmkdir usr/libexec
+	mv "${DESTDIR}/usr/bin/freedv" "${DESTDIR}/usr/libexec/freedv"
+	cat << 'EOF' > "${DESTDIR}/usr/bin/freedv"
+#!/bin/sh
+export GDK_BACKEND="${GDK_BACKEND:-x11}"
+exec /usr/libexec/freedv "$@"
+EOF
+	chmod 755 "${DESTDIR}/usr/bin/freedv"
 }
