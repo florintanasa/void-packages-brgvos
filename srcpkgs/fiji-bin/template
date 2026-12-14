@@ -1,0 +1,56 @@
+# Template file for 'fiji-bin'
+pkgname=fiji-bin
+version=2.18.0
+revision=1
+archs="x86_64"
+python_version=3
+hostmakedepends="unzip"
+depends="virtual?java-runtime"
+provides="fiji-${version}_${revision}"
+short_desc="ImageJ distribution with batteries included for scientific image analysis"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://fiji.sc"
+_fiji_host="mirrors.pasteur.fr"
+_fiji_path="fiji/downloads/latest/fiji-latest-portable-nojava.zip"
+distfiles="https://${_fiji_host}/${_fiji_path}>fiji-nojre.zip"
+checksum=eb2aec0c4a1d9ed29b5d6482c1fa5089488ae9c508b7410e1521e07ea092bae3
+nopie=yes
+noshlibprovides=yes
+noverifyrdeps=yes
+
+do_install() {
+	vmkdir usr/lib/fiji
+	cp -a ./* "${DESTDIR}/usr/lib/fiji/"
+	cp -a .checksums "${DESTDIR}/usr/lib/fiji/"
+
+	# Remove non-x86_64/non-Linux files
+	rm -rf "${DESTDIR}/usr/lib/fiji/Fiji.app" \
+	       "${DESTDIR}/usr/lib/fiji/fiji-linux-arm64" \
+	       "${DESTDIR}/usr/lib/fiji/fiji-windows-"* \
+	       "${DESTDIR}/usr/lib/fiji/fiji.bat"
+
+	vmkdir usr/bin
+	cat << 'EOF' > "${DESTDIR}/usr/bin/fiji"
+#!/bin/sh
+cd /usr/lib/fiji || exit 1
+exec ./fiji-linux-x64 "$@"
+EOF
+	chmod 755 "${DESTDIR}/usr/bin/fiji"
+
+	vinstall images/$(ls images/icon.png | head -n1 | xargs basename) 644 usr/share/pixmaps fiji.png
+
+	vmkdir usr/share/applications
+	cat << 'EOF' > "${DESTDIR}/usr/share/applications/fiji.desktop"
+[Desktop Entry]
+Name=Fiji (ImageJ)
+Comment=Scientific image processing and analysis
+Exec=fiji %F
+Icon=fiji
+Terminal=false
+Type=Application
+Categories=Science;Biology;Education;Graphics;
+StartupWMClass=sc-fiji-Fiji
+MimeType=image/tiff;image/png;image/jpeg;image/gif;image/bmp;
+EOF
+}
