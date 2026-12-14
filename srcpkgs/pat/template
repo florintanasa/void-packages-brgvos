@@ -1,0 +1,49 @@
+# Template file for 'pat'
+pkgname=pat
+version=1.1.0
+revision=2
+build_style=go
+go_import_path="github.com/la5nta/pat"
+go_build_tags="libax25"
+go_ldflags="-X ${go_import_path}/internal/buildinfo.Version=${version}"
+hostmakedepends="pkg-config"
+makedepends="libax25-devel"
+depends="ardopcf hamlib"
+short_desc="Cross platform Winlink client with basic messaging capabilities"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://getpat.io"
+distfiles="https://github.com/la5nta/pat/archive/refs/tags/v${version}.tar.gz"
+
+checksum=21b1ed52022edd9f13b8f40344bd5eabb2fe343d25221f7d7074709cd0838878
+
+post_install() {
+	vlicense LICENSE
+	vdoc README.md
+	vman man/pat.1
+	vman man/pat-configure.1
+
+	# Desktop launcher for Pat Web UI
+	vmkdir usr/bin
+	cat << 'EOF' > "${DESTDIR}/usr/bin/pat-gui"
+#!/bin/sh
+if ! pgrep -x pat >/dev/null 2>&1; then
+	pat http >/dev/null 2>&1 &
+	sleep 1
+fi
+exec xdg-open http://localhost:8080
+EOF
+	chmod 755 "${DESTDIR}/usr/bin/pat-gui"
+
+	vmkdir usr/share/applications
+	cat << 'EOF' > "${DESTDIR}/usr/share/applications/pat.desktop"
+[Desktop Entry]
+Name=Pat Winlink
+Comment=Cross platform Winlink client (Web UI)
+Exec=pat-gui
+Icon=mail-unread
+Terminal=false
+Type=Application
+Categories=Network;HamRadio;
+EOF
+}
