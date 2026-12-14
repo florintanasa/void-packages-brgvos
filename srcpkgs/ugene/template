@@ -1,0 +1,42 @@
+# Template file for 'ugene'
+pkgname=ugene
+version=53.1
+revision=1
+build_style=cmake
+configure_args="-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,/usr/lib/ugene -DCMAKE_SHARED_LINKER_FLAGS=-Wl,-rpath,/usr/lib/ugene"
+hostmakedepends="pkg-config"
+makedepends="qt5-devel qt5-svg-devel qt5-tools-devel qt5-script-devel qt5-websockets-devel qt5-networkauth-devel libXtst-devel glu-devel"
+depends="qt5-core qt5-gui qt5-widgets qt5-network qt5-xml qt5-printsupport qt5-test qt5-svg qt5-websockets qt5-networkauth glu hicolor-icon-theme"
+short_desc="Integrated bioinformatics suite for sequence analysis"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://ugene.net"
+distfiles="https://github.com/ugeneunipro/ugene/archive/refs/tags/${version}.tar.gz"
+checksum=3eca3bc97824d855b5dfe4844b7a5d46052f98279fa015c7e152e111f89c4673
+# data/snp_scripts contains legacy Python 2 helper scripts; keep their shebangs as upstream
+python_version=ignore
+
+do_install() {
+	# UGENE resolves data/ and plugins/ relative to the executable directory,
+	# so binaries, libraries and plugins live in /usr/lib/ugene
+	vmkdir usr/lib/ugene
+	vcopy build/dist/* usr/lib/ugene
+	rm -f "${PKGDESTDIR}/usr/lib/ugene/"*.a
+	rm -f "${PKGDESTDIR}/usr/lib/ugene/ugene"
+
+	# launcher: '-ui' starts the graphical interface, otherwise the CLI frontend
+	vbin "${FILESDIR}/ugene"
+
+	# architecture independent data, symlinked next to the binaries
+	vmkdir usr/share/ugene/data
+	vcopy data/* usr/share/ugene/data
+	ln -s /usr/share/ugene/data "${PKGDESTDIR}/usr/lib/ugene/data"
+
+	# desktop integration
+	vinstall etc/shared/ugene.desktop 644 usr/share/applications
+	vinstall etc/shared/ugene.png 644 usr/share/icons/hicolor/48x48/apps
+	vinstall etc/shared/application-x-ugene-ext.png 644 usr/share/icons/hicolor/32x32/mimetypes
+	vinstall etc/shared/application-x-ugene.xml 644 usr/share/mime/packages ugene.xml
+
+	vman etc/shared/ugene.1.gz
+}

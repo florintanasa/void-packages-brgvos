@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Florin Tanasă <florin.tanasa@gmail.com>
+Date: Mon, 14 Dec 2026 21:50:00 +0200
+Subject: [PATCH] Disambiguate QButtonGroup::buttonToggled signal for Qt5
+
+Qt5 declares buttonToggled overloads for both QAbstractButton* and int ids, so
+the bare pointer-to-member is ambiguous. Select the QAbstractButton* overload
+matching the sl_onFileSelectorToggled slot signature.
+---
+--- a/src/corelibs/U2View/src/ov_sequence/find_pattern/FindPatternWidget.cpp	2026-12-14 21:50:09.353980590 +0200
++++ b/src/corelibs/U2View/src/ov_sequence/find_pattern/FindPatternWidget.cpp	2026-12-14 21:50:09.356826518 +0200
+@@ -485,7 +485,7 @@
+     connect(annotatedDnaView->getActiveSequenceContext()->getSequenceObject(), SIGNAL(si_sequenceChanged()), this, SLOT(sl_onSequenceModified()));
+ 
+     connect(loadFromFileToolButton, SIGNAL(clicked()), SLOT(sl_onFileSelectorClicked()));
+-    connect(patternSelectorBG, &QButtonGroup::buttonToggled, this, &FindPatternWidget::sl_onFileSelectorToggled);
++    connect(patternSelectorBG, QOverload<QAbstractButton*, bool>::of(&QButtonGroup::buttonToggled), this, &FindPatternWidget::sl_onFileSelectorToggled);
+ 
+     usePatternFromTextEditRadioButton->setChecked(true);
+     updatePatternSourceControlsUiState();

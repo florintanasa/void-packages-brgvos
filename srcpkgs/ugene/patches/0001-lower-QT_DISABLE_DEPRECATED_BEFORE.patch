@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Florin Tanasă <florin.tanasa@gmail.com>
+Date: Mon, 14 Dec 2026 21:00:00 +0200
+Subject: [PATCH] Lower QT_DISABLE_DEPRECATED_BEFORE to 5.0
+
+Qt 5.15.11+20231124 hides QMutex::Recursive and other APIs deprecated in 5.15
+when QT_DISABLE_DEPRECATED_BEFORE=0x050F00, breaking the build of U2Algorithm
+and plugins/annotator. Lower the threshold so those APIs remain available;
+deprecation warnings are already suppressed via -Wno-deprecated-declarations.
+---
+--- a/CMakeLists.txt	2026-12-14 21:32:01.310744368 +0200
++++ b/CMakeLists.txt	2026-12-14 21:32:01.313791666 +0200
+@@ -23,7 +23,7 @@
+ 
+ add_definitions(
+         -DQT_FATAL_ASSERT
+-        -DQT_DISABLE_DEPRECATED_BEFORE=0x050F00
++        -DQT_DISABLE_DEPRECATED_BEFORE=0x050000
+ )
+ 
+ set(CMAKE_CXX_STANDARD 14)

@@ -1,0 +1,12 @@
+#!/bin/bash
+# UGENE launcher: '-ui' selects the graphical interface, otherwise the CLI frontend.
+appname=ugenecl
+params=()
+for arg in "$@"; do
+	if [ "$arg" = "-ui" ]; then
+		appname=ugeneui
+	else
+		params+=("$arg")
+	fi
+done
+exec "/usr/lib/ugene/${appname}" "${params[@]}"

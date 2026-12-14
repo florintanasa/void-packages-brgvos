@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Florin Tanasă <florin.tanasa@gmail.com>
+Date: Mon, 14 Dec 2026 21:40:00 +0200
+Subject: [PATCH] Disambiguate QComboBox::activated signal for Qt5
+
+Qt5 declares two QComboBox::activated overloads (int and QString), so the bare
+pointer-to-member is ambiguous. Use QOverload<int>::of like elsewhere in the code.
+---
+--- a/src/corelibs/U2Gui/src/util/RegionSelectorController.cpp	2026-12-14 21:43:29.344144365 +0200
++++ b/src/corelibs/U2Gui/src/util/RegionSelectorController.cpp	2026-12-14 21:43:29.347166466 +0200
+@@ -337,7 +337,7 @@
+ 
+     connect(gui.startLineEdit, &QLineEdit::textEdited, this, &RegionSelectorController::sl_onRegionChanged);
+     connect(gui.endLineEdit, &QLineEdit::textEdited, this, &RegionSelectorController::sl_onRegionChanged);
+-    connect(gui.presetsComboBox, &QComboBox::activated, this, &RegionSelectorController::sl_onPresetChanged);
++    connect(gui.presetsComboBox, QOverload<int>::of(&QComboBox::activated), this, &RegionSelectorController::sl_onPresetChanged);
+ 
+     if (settings.selection != nullptr) {
+         connect(settings.selection, SIGNAL(si_onSelectionChanged(GSelection*)), SLOT(sl_onSelectionChanged(GSelection*)));
