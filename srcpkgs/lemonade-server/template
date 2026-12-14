@@ -1,7 +1,7 @@
 # Template file for 'lemonade-server'
 pkgname=lemonade-server
 version=2026.50.10
-revision=1
+revision=2
 _httplibver=0.67.0
 build_style=cmake
 configure_args="-G Ninja -D FETCHCONTENT_FULLY_DISCONNECTED=ON
@@ -33,7 +33,13 @@ checksum="3994ade5f22fb2ba028494ac1855dc9f584b249a7abcdd1797ddc5bae96d63fe
 
 build_wrksrc="lemonade-${version}"
 
+pre_configure() {
+	# Set lemonade version
+	echo "${version}" > .version
+}
+
 pre_build() {
+	# Patch for loom:hrx on gfx1150 (Strix Point)
 	python3 -c '
 with open("src/cpp/include/lemon/backends/loom/loom.h", "r") as f:
     h = f.read()
@@ -60,6 +66,53 @@ assert old3 in cpp
 cpp = cpp.replace(old3, new3, 1)
 
 with open("src/cpp/server/backends/loom/loom_bundle.cpp", "w") as f:
+    f.write(cpp)
+'
+	# Patch for llamacpp-hrx on gfx1150 (Strix Point)
+	python3 -c '
+with open("src/cpp/include/lemon/backends/hrx/hrx.h", "r") as f:
+    hrx = f.read()
+
+old1 = """{"amd_gpu", {"gfx1100", "gfx1151"}}"""
+new1 = """{"amd_gpu", {"gfx1100", "gfx1150", "gfx1151"}}"""
+assert old1 in hrx
+hrx = hrx.replace(old1, new1, 1)
+
+old2 = """{"gfx1151", {/*os*/ {"linux"}, /*channels*/ {}}}}},"""
+new2 = """{"gfx1150", {/*os*/ {"linux"}, /*channels*/ {}}},\n          {"gfx1151", {/*os*/ {"linux"}, /*channels*/ {}}}}},"""
+assert old2 in hrx
+hrx = hrx.replace(old2, new2, 1)
+
+with open("src/cpp/include/lemon/backends/hrx/hrx.h", "w") as f:
+    f.write(hrx)
+
+with open("src/cpp/server/backends/hrx/hrx_server.cpp", "r") as f:
+    cpp = f.read()
+
+old_inc = """#include "lemon/model_manager.h" """.strip()
+new_inc = """#include "lemon/model_manager.h"\n#include "lemon/system_info.h" """.strip()
+assert old_inc in cpp
+cpp = cpp.replace(old_inc, new_inc, 1)
+
+old_env = """std::vector<std::pair<std::string, std::string>> build_server_environment() {
+    return {{"GGML_DISABLE_VULKAN", "1"}};
+}"""
+new_env = """std::vector<std::pair<std::string, std::string>> build_server_environment() {
+    std::vector<std::pair<std::string, std::string>> env = {{"GGML_DISABLE_VULKAN", "1"}};
+    try {
+        const auto sys = create_system_info();
+        const auto igpu = sys->get_amd_igpu_device();
+        if (igpu.available && identify_rocm_arch_from_name(igpu.name) == "gfx1150") {
+            env.emplace_back("HSA_OVERRIDE_GFX_VERSION", "11.5.1");
+        }
+    } catch (...) {
+    }
+    return env;
+}"""
+assert old_env in cpp
+cpp = cpp.replace(old_env, new_env, 1)
+
+with open("src/cpp/server/backends/hrx/hrx_server.cpp", "w") as f:
     f.write(cpp)
 '
 }
