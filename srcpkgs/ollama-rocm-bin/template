@@ -1,6 +1,6 @@
 # Template file for 'ollama-rocm-bin'
 pkgname=ollama-rocm-bin
-version=0.40.21
+version=0.40.22
 revision=1
 archs="x86_64"
 hostmakedepends="zstd tar"
@@ -14,7 +14,7 @@ license="MIT"
 homepage="https://ollama.com"
 distfiles="https://github.com/ollama/ollama/releases/download/v${version}/ollama-linux-amd64-rocm.tar.zst"
 
-checksum=84e990b5d562ae4dee488353e5fa3de92e8a4e7ab9da92380b3211598e83c304
+checksum=4d05626988f4cb62d0e5076f67c8760f4ac6e77ffcda538cae16bcf1219a605f
 
 do_install() {
 	mkdir -p ${DESTDIR}/usr
