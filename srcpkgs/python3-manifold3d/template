@@ -1,6 +1,6 @@
 # Template for 'python3-manifold3d'
 pkgname=python3-manifold3d
-version=3.5.5
+version=4.0.0
 revision=1
 build_style=python3-pep517
 hostmakedepends="python3-build python3-installer python3-setuptools python3-wheel
@@ -13,7 +13,7 @@ license="Apache-2.0"
 homepage="https://github.com/elalish/manifold"
 distfiles="${PYPI_SITE}/m/manifold3d/manifold3d-${version}.tar.gz"
 
-checksum=c506df413e749c80d323998c3ec7e2cb6e29e1a97b7d73e8740ddfb3490aa64f
+checksum=376129bc33ab3dcbde27ab01b123981765014c1a6681f5a1f5975b308a168ecc
 
 post_patch() {
 	# Forcefully drop the strict upper-bound constraint on nanobind from pyproject.toml
