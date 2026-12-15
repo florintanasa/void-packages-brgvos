@@ -38,19 +38,21 @@ exec ./fiji-linux-x64 "$@"
 EOF
 	chmod 755 "${DESTDIR}/usr/bin/fiji"
 
-	vinstall images/$(ls images/icon.png | head -n1 | xargs basename) 644 usr/share/pixmaps fiji.png
+	vinstall images/icon.png 644 usr/share/icons/hicolor/48x48/apps fiji.png
 
 	vmkdir usr/share/applications
 	cat << 'EOF' > "${DESTDIR}/usr/share/applications/fiji.desktop"
 [Desktop Entry]
 Name=Fiji (ImageJ)
 Comment=Scientific image processing and analysis
+GenericName=Fiji ImageJ
 Exec=fiji %F
 Icon=fiji
 Terminal=false
 Type=Application
-Categories=Science;Biology;Education;Graphics;
+Categories=Education;Science;
 StartupWMClass=sc-fiji-Fiji
+Keywords=Biology;ImageJ;Microscopy;Image;Analysis;
 MimeType=image/tiff;image/png;image/jpeg;image/gif;image/bmp;
 EOF
 }
