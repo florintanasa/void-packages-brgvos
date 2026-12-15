@@ -1,6 +1,6 @@
 # Template for 'texturecraft'
 pkgname=texturecraft
-version=0.7.3
+version=0.7.4
 revision=1
 build_style=cargo
 make_build_args="-p texturecraft -p texturecraft-cli"
@@ -12,7 +12,7 @@ homepage="https://getartcraft.com/apps/texturecraft"
 
 distfiles="https://github.com/storytold/texturecraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=22363b2e05e9cf554e0dfdcdf63d2fdc945c084b681526ea93a6d2594b056570
+checksum=69031c962bbae181a23007a9bb4e37d59a944dd3f224434f6f4f90729082d054
 
 do_install() {
 	# 1. Install application binaries directly from target release (prevents double compilation)
