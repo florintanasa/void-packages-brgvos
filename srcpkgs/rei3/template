@@ -1,6 +1,6 @@
 # Template file for 'rei3'
 pkgname=rei3
-version=3.13.4
+version=3.13.5
 revision=2
 build_style=go
 go_import_path="r3"
@@ -10,8 +10,11 @@ maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="Apache-2.0, BSD-2-Clause, GPL-3.0-only, ISC, MIT"
 homepage="https://rei3.de"
 distfiles="https://github.com/r3-team/r3/archive/refs/tags/v${version}.tar.gz"
-checksum=e1d2d352efad3d3b8ca901e9d83da86da509af7fd776af4c32592862e239a761
+
+checksum=3149214045159eae49574dd56d86b839322b7dbeb324e0ca7e0ce22705047fd8
+
 conf_files="/etc/default/rei3 /etc/rei3/config.json"
+
 system_accounts="_rei3"
 _rei3_homedir="/var/lib/rei3"
 make_dirs="/var/lib/rei3 0750 _rei3 _rei3 /etc/rei3 0750 root _rei3"
