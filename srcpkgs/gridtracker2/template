@@ -1,8 +1,8 @@
 # Template file for 'gridtracker2'
 pkgname=gridtracker2
-version=2026.12.02.0
+version=2026.12.16.0
 revision=1
-_commit=4aa394f227786633073e8e4af2e5b290599aa09b
+_commit=08edb92d2a45f89093912ef7c13d1e9f36a3e17c
 hostmakedepends="nodejs pkg-config python3"
 makedepends="electron35-devel eudev-libudev-devel"
 depends="electron35"
@@ -12,7 +12,7 @@ license="BSD-3-Clause"
 homepage="https://gridtracker.org/"
 distfiles="https://gitlab.com/gridtracker.org/gridtracker2/-/archive/$_commit/$_commit.tar.gz"
 
-checksum=c49a5742ad47e1e0c30747d0f20ddb6d43a3d5978d5fa251eda50001c0bcd932
+checksum=bcbed9b372604827fa340e00efdafa8f6a60a6a9d4b4d5d0326c22c3b120c29d
 
 do_build() {
 	export ELECTRON_SKIP_BINARY_DOWNLOAD=1
