@@ -1,7 +1,7 @@
 # Template file for 'orcaslicer'
 pkgname=orcaslicer
-version=2.5.3
-revision=2
+version=2.5.4
+revision=1
 hostmakedepends="cmake ninja pkg-config git curl wget autoconf automake libtool m4 gettext texinfo file extra-cmake-modules wayland-protocols patchelf nasm"
 makedepends="libwebkit2gtk41-devel gtk+3-devel gstreamer1-devel gst-plugins-base1-devel libcurl-devel dbus-devel eglexternalplatform libmspack-devel libsecret-devel libspnav-devel openssl-devel eudev-libudev-devel MesaLib-devel fuse-devel libquadmath-devel"
 depends="desktop-file-utils hicolor-icon-theme shared-mime-info ca-certificates libwebkit2gtk41 gtk+3 gst-plugins-base1 libcurl libsecret libspnav libGL libEGL"
@@ -11,7 +11,7 @@ license="AGPL-3.0-only"
 homepage="https://orcaslicer.com"
 distfiles="https://github.com/OrcaSlicer/OrcaSlicer/archive/refs/tags/v${version}.tar.gz"
 
-checksum=91aaaa63dbe29759f8c089c457411614cc372034d66a583ad834600e66e128e3
+checksum=ad7cd914c98f879152ed85c90e36209cd922ee88c19f8bee56d98171e817290d
 
 python_version=3
 noverifyrdeps=yes
