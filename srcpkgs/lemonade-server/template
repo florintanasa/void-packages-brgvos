@@ -1,6 +1,6 @@
 # Template file for 'lemonade-server'
 pkgname=lemonade-server
-version=2026.50.10
+version=2026.51.5
 revision=2
 _httplibver=0.67.0
 build_style=cmake
@@ -28,7 +28,7 @@ homepage="https://github.com/lemonade-sdk/lemonade"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz>lemonade-${version}.tar.gz
  https://github.com/yhirose/cpp-httplib/archive/refs/tags/v${_httplibver}.tar.gz>cpp-httplib-${_httplibver}.tar.gz"
 
-checksum="3994ade5f22fb2ba028494ac1855dc9f584b249a7abcdd1797ddc5bae96d63fe
+checksum="ea9864f6b2eb8930636c4b419a7df76de75679687b3737543895cc9eb3ca2e0e
  be711ddaf7a3655d8f23aa5655709250b24d247aedd4b2629989d18b6164e5be"
 
 build_wrksrc="lemonade-${version}"
@@ -39,7 +39,7 @@ pre_configure() {
 }
 
 pre_build() {
-	# Patch for loom:hrx on gfx1150 (Strix Point)
+	# Patch for loom:hrx on gfx1150 (Strix Point) - matches PR #4480
 	python3 -c '
 with open("src/cpp/include/lemon/backends/loom/loom.h", "r") as f:
     h = f.read()
@@ -54,6 +54,8 @@ new2 = """{"gfx1150", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},\n        
 assert old2 in h
 h = h.replace(old2, new2, 1)
 
+h = h.replace("AMD Strix Halo (gfx1151)", "AMD Strix Point (gfx1150), Strix Halo (gfx1151)")
+
 with open("src/cpp/include/lemon/backends/loom/loom.h", "w") as f:
     f.write(h)
 
@@ -67,8 +69,16 @@ cpp = cpp.replace(old3, new3, 1)
 
 with open("src/cpp/server/backends/loom/loom_bundle.cpp", "w") as f:
     f.write(cpp)
+
+with open("src/cpp/server/backends/loom/loom_server.cpp", "r") as f:
+    srv = f.read()
+
+srv = srv.replace("Loom requires an AMD Strix Halo (gfx1151)", "Loom requires an AMD Strix Point (gfx1150), Strix Halo (gfx1151)")
+with open("src/cpp/server/backends/loom/loom_server.cpp", "w") as f:
+    f.write(srv)
 '
-	# Patch for llamacpp-hrx on gfx1150 (Strix Point)
+
+	# Patch for llamacpp-hrx on gfx1150 (Strix Point) - matches PR #4529
 	python3 -c '
 with open("src/cpp/include/lemon/backends/hrx/hrx.h", "r") as f:
     hrx = f.read()
@@ -83,8 +93,23 @@ new2 = """{"gfx1150", {/*os*/ {"linux"}, /*channels*/ {}}},\n          {"gfx1151
 assert old2 in hrx
 hrx = hrx.replace(old2, new2, 1)
 
+hrx = hrx.replace("AMD GPUs (gfx1100, gfx1151)", "AMD GPUs (gfx1100, gfx1150, gfx1151)", 1)
+
 with open("src/cpp/include/lemon/backends/hrx/hrx.h", "w") as f:
     f.write(hrx)
+
+with open("src/cpp/include/lemon/backends/hrx/hrx_server.h", "r") as f:
+    srv_h = f.read()
+
+old_h = "std::vector<std::pair<std::string, std::string>> build_server_environment();"
+new_h = """std::vector<std::pair<std::string, std::string>> build_server_environment_for_arch(
+    const std::string& rocm_arch);
+std::vector<std::pair<std::string, std::string>> build_server_environment();"""
+assert old_h in srv_h
+srv_h = srv_h.replace(old_h, new_h, 1)
+
+with open("src/cpp/include/lemon/backends/hrx/hrx_server.h", "w") as f:
+    f.write(srv_h)
 
 with open("src/cpp/server/backends/hrx/hrx_server.cpp", "r") as f:
     cpp = f.read()
@@ -97,17 +122,26 @@ cpp = cpp.replace(old_inc, new_inc, 1)
 old_env = """std::vector<std::pair<std::string, std::string>> build_server_environment() {
     return {{"GGML_DISABLE_VULKAN", "1"}};
 }"""
-new_env = """std::vector<std::pair<std::string, std::string>> build_server_environment() {
+new_env = """std::vector<std::pair<std::string, std::string>> build_server_environment_for_arch(
+    const std::string& rocm_arch) {
     std::vector<std::pair<std::string, std::string>> env = {{"GGML_DISABLE_VULKAN", "1"}};
+    if (rocm_arch == "gfx1150") {
+        env.emplace_back("HSA_OVERRIDE_GFX_VERSION", "11.5.1");
+    }
+    return env;
+}
+
+std::vector<std::pair<std::string, std::string>> build_server_environment() {
+    std::string rocm_arch;
     try {
         const auto sys = create_system_info();
         const auto igpu = sys->get_amd_igpu_device();
-        if (igpu.available && identify_rocm_arch_from_name(igpu.name) == "gfx1150") {
-            env.emplace_back("HSA_OVERRIDE_GFX_VERSION", "11.5.1");
+        if (igpu.available) {
+            rocm_arch = identify_rocm_arch_from_name(igpu.name);
         }
     } catch (...) {
     }
-    return env;
+    return build_server_environment_for_arch(rocm_arch);
 }"""
 assert old_env in cpp
 cpp = cpp.replace(old_env, new_env, 1)
