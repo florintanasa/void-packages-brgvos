@@ -1,9 +1,9 @@
 # Template for 'vectorcraft'
 pkgname=vectorcraft
-version=0.25.3
+version=0.26.0
 revision=1
 build_style=cargo
-make_build_args="-p vectorcraft -p vectorcraft-cli"
+make_build_args="-p vectorcraft -p vectorcraft-cli --ignore-rust-version"
 hostmakedepends="pkg-config"
 short_desc="Fast, open-source vector illustration application built in pure Rust"
 maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
@@ -11,7 +11,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/vectorcraft"
 distfiles="https://github.com/storytold/vectorcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=deadcf72ba3dff6a95de5d9b84e5198df0ad9e678b304b0608a8db9cb386d066
+checksum=85d0ed27caa2f364970e78bbda93cde1b755ba275276a298b97d3375bc2b8818
 
 do_install() {
 	# 1. Install application for Desktop and command line (CLI) 
