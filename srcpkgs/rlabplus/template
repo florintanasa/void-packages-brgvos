@@ -1,0 +1,67 @@
+# Template file for 'rlabplus'
+pkgname=rlabplus
+version=3.1.4.2
+revision=1
+_pkgver="3.1.4.2-b"
+build_wrksrc="rlab-3.1.4-gcc"
+build_style=gnu-configure
+configure_args="--with-openblas --with-plplot --with-arpack --with-sqlite --disable-python --disable-im"
+disable_parallel_build=yes
+hostmakedepends="bison gcc-fortran pkg-config tar"
+makedepends="openblas-devel lapack-devel gsl-devel hdf5-devel libcurl-devel readline-devel ncurses-devel\
+ gc-devel glpk-devel SuiteSparse-devel arpack-ng-devel plplot-devel sqlite-devel libX11-devel libXtst-devel\
+ libXinerama-devel libxkbcommon-devel gnuplot"
+depends="gnuplot less"
+short_desc="Interactive scientific programming environment for numerical prototyping"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://sourceforge.net"
+distfiles="${SOURCEFORGE_SITE}/rlabplus/rlab3/rlab-${_pkgver}.src.tgz"
+checksum=aa75dc2e1c1a367501e5b00c5f2bf3644b4bf89ea8fada305bdbde2462c43a2c
+
+CFLAGS="-O2 -fcommon -fno-stack-protector -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -DH5_USE_110_API -Wno-implicit-function-declaration -Wno-incompatible-pointer-types"
+FFLAGS="-O2 -fno-stack-protector -fallow-argument-mismatch"
+LIBS="-lX11 -lXtst -lXinerama -lxkbcommon"
+
+pre_configure() {
+	sed -i 's|\$(RLABPLUSLIBS)|$(RLABPLUSLIBS) -lX11 -lXtst -lXinerama -lxkbcommon|g' Makefile.in
+	sed -i 's|-no-pie||g' Makefile.in
+	sed -i 's|rlab_system(sys_string, -1, 0);|(void)system(sys_string);|g' rfile.c
+}
+
+do_install() {
+	make prefix="${DESTDIR}/usr" \
+		exec_prefix="${DESTDIR}/usr" \
+		bindir="${DESTDIR}/usr/bin" \
+		libdir="${DESTDIR}/usr/lib" \
+		incdir="${DESTDIR}/usr/include" \
+		mandir="${DESTDIR}/usr/share/man" \
+		install
+
+	if [ -d "${DESTDIR}/usr/man" ]; then
+		vmkdir usr/share
+		mv "${DESTDIR}/usr/man" "${DESTDIR}/usr/share/man"
+	fi
+
+	# Fix DESTDIR references (including double-slash /destdir//rlabplus-...) and uname -i
+	sed -i -e 's|/destdir/*rlabplus-[^/"]*||g' -e 's/uname -i/uname -m/g' "${DESTDIR}/usr/bin/rlab3"
+    sed -i 's|RLAB2_PATH="\$USER_LIB:\$RLAB2_PATH"|[ -d "$HOME/rlab" ] \&\& RLAB2_PATH="$HOME/rlab/lib.r:$HOME/rlab/lib.so:$HOME/rlab/rclass:$RLAB2_PATH"|g' "${DESTDIR}/usr/bin/rlab3"
+	sed -i -e 's|RLAB2_LIB_DIR="\$RD/rlib:\$RD/rclass:"|RLAB2_LIB_DIR="$RD/rlib"|g' \
+		-e 's|RLAB2_PATH="\$USER_LIB:\$RLAB2_PATH"|[ -d "$HOME/rlab" ] \&\& RLAB2_PATH="$HOME/rlab/lib.r:$HOME/rlab/lib.so:$HOME/rlab/rclass:$RLAB2_PATH"|g' \
+		"${DESTDIR}/usr/bin/rlab3"
+	sed -i -e 's|export RLAB2_PAGER|export RLAB2_PAGER\nexport RLAB2_HELP_PAGER="less"|g' \
+		-e 's|RLAB2_LIB_DIR="\$RD/rlib:\$RD/rclass:"|RLAB2_LIB_DIR="$RD/rlib"|g' \
+		-e 's|RLAB2_PATH="\$USER_LIB:\$RLAB2_PATH"|[ -d "$HOME/rlab" ] \&\& RLAB2_PATH="$HOME/rlab/lib.r:$HOME/rlab/lib.so:$HOME/rlab/rclass:$RLAB2_PATH"|g' \
+		"${DESTDIR}/usr/bin/rlab3"
+
+    for d in "${DESTDIR}/usr/lib"/rlab64-*; do
+		[ -d "$d" ] && ln -s "$(basename "$d")" "${DESTDIR}/usr/lib/rlab3"
+	done
+	if [ -f "${DESTDIR}/usr/bin/rlab3" ] && [ ! -e "${DESTDIR}/usr/bin/rlab" ]; then
+		ln -s rlab3 "${DESTDIR}/usr/bin/rlab"
+	fi
+
+    # Fix permissions on installed library/toolbox files (e.g. spy.r3 was 0600)
+	chmod -R a+rX "${DESTDIR}/usr/lib"/rlab64-* "${DESTDIR}/usr/include/rlab"
+}
+
