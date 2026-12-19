@@ -1,6 +1,6 @@
 # Template for 'python3-openskp'
 pkgname=python3-openskp
-version=1.9.0
+version=1.11.0
 revision=1
 build_style=python3-pep517
 hostmakedepends="python3-setuptools python3-wheel"
@@ -12,5 +12,5 @@ homepage="https://github.com/iamahsanmehmood/openskp"
 
 distfiles="${PYPI_SITE}/o/openskp/openskp-${version}.tar.gz"
 
-checksum=f5668f72ea6703d117b66823434abfa6b3de6cde11b82ec547ddbf0e5d10010c
+checksum=b2898880a468e9268679eca5174f460e8a73dae97d6c1c549ad8c615e6e9045c
 
