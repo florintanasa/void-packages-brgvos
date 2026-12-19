@@ -1,6 +1,6 @@
 # Template file for 'oficina-cam'
 pkgname=oficina-cam
-version=0.90.0
+version=0.94.0
 revision=1
 _occt_js_ver=0.0.23
 _npm_host="registry.npmjs.org"
@@ -20,7 +20,7 @@ distfiles="https://github.com/gitalexcampos/oficina-cam/archive/refs/tags/v${ver
  https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/license.occt-import-js.txt
  https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/license.occt.txt"
 
-checksum="cacf15f08de1709c23dcd86e1fdd2f3a00b08beb3dbdc634ff317d18890fcb22
+checksum="49cf15661a9f9e457b0faf73784c6a7c9231c8bb0ddabbd3144759a259e3f014
  3fb44ce11d00611f9b3f3c5775d520ebab48930c1f08279b7b1316f05f0d3379
  33391fc9d94ea5c869a6718488bf0a9a464222bac9bdc764dfe1690cef281952
  7ffe1954587c77dfba1cf8eb9b2ea743671fa6e63f9e7a2f258119d42e14eefe
@@ -39,7 +39,7 @@ post_extract() {
 
 pre_build() {
 	cd "${wrksrc}"
-	node build-desktop.mjs
+	node scripts/build/build-desktop.mjs
 }
 
 post_install() {
