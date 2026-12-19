@@ -1,7 +1,7 @@
 # Template file for 'python3-mcp-types'
 pkgname=python3-mcp-types
-version=2.3.0
-revision=2
+version=2.4.0
+revision=1
 build_style=python3-pep517
 hostmakedepends="hatchling python3-uv-dynamic-versioning"
 depends="python3 python3-pydantic python3-typing_extensions"
@@ -10,7 +10,7 @@ maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="MIT"
 homepage="https://github.com"
 distfiles="${PYPI_SITE}/m/mcp-types/mcp_types-${version}.tar.gz"
-checksum=d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362
+checksum=e4894e2cdea74d676929e7a79d18f48651d4d550be9ef2a4f56287493f8aad53
 
 post_install() {
 	vlicense LICENSE
