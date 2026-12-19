@@ -1,6 +1,6 @@
 # Template for 'tracedraw'
 pkgname=tracedraw
-version=0.61.0
+version=0.62.0
 revision=1
 build_style=cargo
 make_build_args="-p tracedraw -p tracedraw-cli"
@@ -12,7 +12,7 @@ homepage="https://github.com/tracedraw/tracedraw"
 
 distfiles="https://github.com/tracedraw/tracedraw/archive/refs/tags/v${version}.tar.gz"
 
-checksum=da5f2de61792c4f1e54841443fa58bf74e1ab37d32126f7ed2bdd87d57af4580
+checksum=a062c90586fcd90c6e3cac47a110c8d8bf135e3a7920cef591d31ca4df98bb20
 
 do_install() {
     # Install applications binaries directly from target release
