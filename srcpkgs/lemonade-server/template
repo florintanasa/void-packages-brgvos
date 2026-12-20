@@ -374,6 +374,7 @@ std::vector<std::pair<std::string, std::string>> build_server_environment() {
             }
         }
     } catch (...) {
+        return build_server_environment_for_devices("", {});
     }
     return build_server_environment_for_devices(igpu_arch, dgpu_archs);
 }"""
