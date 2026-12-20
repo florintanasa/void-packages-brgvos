@@ -1,0 +1,33 @@
+# Template file for 'calcpad-ce-bin'
+pkgname=calcpad-ce-bin
+version=7.6.5
+revision=1
+archs="x86_64"
+depends="libicu79 openssl libgcc libstdc++ zlib"
+short_desc="Programmable mathematical and engineering calculation software (CLI binary)"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://calcpad-ce.org"
+distfiles="https://github.com/imartincei/CalcpadCE/releases/download/v${version}/CalcpadCE-${version}-linux-x64.tar.bz2"
+
+checksum=2c04e6ba9fc9575568715f008476f6777e337e680f320981aff7120e2d7f300f
+nostrip=yes
+#noverifyrdeps=yes
+
+do_install() {
+	vmkdir usr/lib/calcpad-ce
+	vcopy * usr/lib/calcpad-ce
+	chmod 0755 "${DESTDIR}/usr/lib/calcpad-ce/Cli"
+
+	vmkdir usr/bin
+	cat > "${DESTDIR}/usr/bin/calcpad-cli" << 'WRAPPER'
+#!/bin/sh
+exec /usr/lib/calcpad-ce/Cli "$@"
+WRAPPER
+	chmod 0755 "${DESTDIR}/usr/bin/calcpad-cli"
+	ln -s calcpad-cli "${DESTDIR}/usr/bin/calcpad"
+}
+
+post_Install() {
+	vlicense LICENSE
+}
