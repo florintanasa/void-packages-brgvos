@@ -50,22 +50,103 @@ assert old1 in h
 h = h.replace(old1, new1, 1)
 
 old2 = """{"gfx1151", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},"""
-new2 = """{"gfx1150", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},\n          {"gfx1151", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},"""
+new2 = """{"gfx1150", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},
+          {"gfx1151", {/*os*/ {"windows", "linux"}, /*channels*/ {}}},"""
 assert old2 in h
 h = h.replace(old2, new2, 1)
 
-h = h.replace("AMD Strix Halo (gfx1151)", "AMD Strix Point (gfx1150), Strix Halo (gfx1151)")
+h = h.replace("AMD Strix Halo (gfx1151)", "AMD Strix Point (gfx1150), AMD Strix Halo (gfx1151)")
 
 with open("src/cpp/include/lemon/backends/loom/loom.h", "w") as f:
     f.write(h)
+
+with open("src/cpp/include/lemon/backends/loom/loom_bundle.h", "r") as f:
+    bh = f.read()
+
+old_bh1 = """inline constexpr const char* kStrixHaloTarget = "strix-halo";"""
+new_bh1 = """inline constexpr const char* kStrixPointTarget = "gfx1150";
+inline constexpr const char* kStrixHaloTarget = "strix-halo";"""
+assert old_bh1 in bh
+bh = bh.replace(old_bh1, new_bh1, 1)
+
+old_bh2 = """std::string device_target(const std::string& arch, const std::string& gpu_name,
+                          double vram_gb = 0.0);"""
+new_bh2 = """struct DeviceCandidate {
+    std::string arch;
+    std::string gpu_name;
+    double vram_gb = 0.0;
+};
+
+using CandidateList = std::vector<DeviceCandidate>;
+using TargetList = std::vector<std::string>;
+
+std::string device_target(const std::string& arch, const std::string& gpu_name,
+                          double vram_gb = 0.0);
+
+TargetList device_targets(const std::string& arch, const std::string& gpu_name,
+                          double vram_gb = 0.0);
+
+std::string select_bundle_target(const CandidateList& candidates,
+                                 const json& info, TargetList* found = nullptr);"""
+assert old_bh2 in bh
+bh = bh.replace(old_bh2, new_bh2, 1)
+
+with open("src/cpp/include/lemon/backends/loom/loom_bundle.h", "w") as f:
+    f.write(bh)
 
 with open("src/cpp/server/backends/loom/loom_bundle.cpp", "r") as f:
     cpp = f.read()
 
 old3 = """if (arch == "gfx1151") return kStrixHaloTarget;"""
-new3 = """if (arch == "gfx1151" || arch == "gfx1150") return kStrixHaloTarget;"""
+new3 = """if (arch == "gfx1150") return kStrixPointTarget;
+    if (arch == "gfx1151") return kStrixHaloTarget;"""
 assert old3 in cpp
 cpp = cpp.replace(old3, new3, 1)
+
+old4 = """bool bundle_supports_target(const json& info, const std::string& target) {"""
+new4 = """TargetList device_targets(const std::string& arch, const std::string& gpu_name,
+                          double vram_gb) {
+    if (arch == "gfx1150") return {kStrixPointTarget, kStrixHaloTarget};
+    const std::string target = device_target(arch, gpu_name, vram_gb);
+    if (target.empty()) return {};
+    return {target};
+}
+
+namespace {
+
+bool target_explicitly_rejected(const json& info, const std::string& target) {
+    const auto devices = info.is_object() ? info.find("devices") : info.end();
+    if (!info.is_object() || devices == info.end() || !devices->is_object()) return false;
+    const auto entry = devices->find(target);
+    if (entry == devices->end() || !entry->is_object()) return false;
+    const std::string state = string_field(*entry, "state");
+    return state == "unsupported" || state == "not_a_target";
+}
+
+}  // namespace
+
+std::string select_bundle_target(const CandidateList& candidates,
+                                 const json& info, TargetList* found) {
+    std::string fallback_target;
+    for (const auto& candidate : candidates) {
+        const TargetList targets =
+            device_targets(candidate.arch, candidate.gpu_name, candidate.vram_gb);
+        if (targets.empty()) {
+            if (found != nullptr && !candidate.arch.empty()) found->push_back(candidate.arch);
+            continue;
+        }
+        if (fallback_target.empty()) fallback_target = targets.front();
+        for (const auto& target : targets) {
+            if (bundle_supports_target(info, target)) return target;
+            if (target == kStrixPointTarget && target_explicitly_rejected(info, target)) break;
+        }
+    }
+    return fallback_target;
+}
+
+bool bundle_supports_target(const json& info, const std::string& target) {"""
+assert old4 in cpp
+cpp = cpp.replace(old4, new4, 1)
 
 with open("src/cpp/server/backends/loom/loom_bundle.cpp", "w") as f:
     f.write(cpp)
@@ -73,7 +154,114 @@ with open("src/cpp/server/backends/loom/loom_bundle.cpp", "w") as f:
 with open("src/cpp/server/backends/loom/loom_server.cpp", "r") as f:
     srv = f.read()
 
-srv = srv.replace("Loom requires an AMD Strix Halo (gfx1151)", "Loom requires an AMD Strix Point (gfx1150), Strix Halo (gfx1151)")
+srv = srv.replace("class BundleFetcher {", "std::string detect_supported_gpu(const json& info = json(),\n                                 loom::TargetList* found = nullptr);\n\nclass BundleFetcher {", 1)
+
+old_s1 = """        if (!target_.empty() && info_file != bundle_files.end()) {
+            card_plan.files.push_back(bundle_download(*info_file, listing.revision));
+        }
+        execute(card_plan, nullptr);
+        if (!target_.empty() && info_file != bundle_files.end() &&
+            !loom::bundle_supports_target(read_json_file(dir_ / loom::kInfoFile), target_)) {
+            throw std::runtime_error(repo_id_ + " is not supported on this GPU (" + target_ + ")");
+        }"""
+new_s1 = """        if (info_file != bundle_files.end()) {
+            card_plan.files.push_back(bundle_download(*info_file, listing.revision));
+        }
+        execute(card_plan, nullptr);
+        if (info_file != bundle_files.end()) {
+            const json info = read_json_file(dir_ / loom::kInfoFile);
+            const std::string resolved_target =
+                target_.empty() ? detect_supported_gpu(info) : target_;
+            if (!resolved_target.empty() && !loom::bundle_supports_target(info, resolved_target)) {
+                throw std::runtime_error(repo_id_ + " is not supported on this GPU (" +
+                                         resolved_target + ")");
+            }
+        }"""
+assert old_s1 in srv
+srv = srv.replace(old_s1, new_s1, 1)
+
+old_s2 = """std::string detect_supported_gpu(std::vector<std::string>* found = nullptr) {
+    try {
+        const auto system_info = create_system_info();
+        std::vector<GPUInfo> gpus = {system_info->get_amd_igpu_device()};
+        const auto dgpus = system_info->get_amd_dgpu_devices();
+        gpus.insert(gpus.end(), dgpus.begin(), dgpus.end());
+        for (const auto& gpu : gpus) {
+            if (!gpu.available) continue;
+            const std::string arch = identify_rocm_arch_from_name(gpu.name);
+            const std::string target = loom::device_target(arch, gpu.name, gpu.vram_gb);
+            if (!target.empty()) return target;
+            if (found != nullptr && !arch.empty()) found->push_back(arch);
+        }
+    } catch (...) {
+    }
+    return "";
+}
+
+std::string require_supported_gpu() {
+    std::vector<std::string> found;
+    const std::string target = detect_supported_gpu(&found);"""
+new_s2 = """std::string detect_supported_gpu(const json& info,
+                                 loom::TargetList* found) {
+    try {
+        const auto system_info = create_system_info();
+        std::vector<GPUInfo> gpus = {system_info->get_amd_igpu_device()};
+        const auto dgpus = system_info->get_amd_dgpu_devices();
+        gpus.insert(gpus.end(), dgpus.begin(), dgpus.end());
+        loom::CandidateList candidates;
+        for (const auto& gpu : gpus) {
+            if (!gpu.available) continue;
+            candidates.push_back(
+                {identify_rocm_arch_from_name(gpu.name), gpu.name, gpu.vram_gb});
+        }
+        return loom::select_bundle_target(candidates, info, found);
+    } catch (...) {
+    }
+    return "";
+}
+
+std::string require_supported_gpu(const json& info = json()) {
+    loom::TargetList found;
+    const std::string target = detect_supported_gpu(info, &found);"""
+assert old_s2 in srv
+srv = srv.replace(old_s2, new_s2, 1)
+
+srv = srv.replace("Loom requires an AMD Strix Halo (gfx1151)", "Loom requires an AMD Strix Point (gfx1150), AMD Strix Halo (gfx1151)")
+
+old_s3 = """    const std::string target = require_supported_gpu();
+    device_type_ = DEVICE_GPU;
+
+    const std::string checkpoint = model_info.checkpoint();
+    const auto fetch = [&] {
+        const models::ArtifactRef ref =
+            bundle_ref(checkpoint, model_manager_->download_source_for(model_info));
+        BundleFetcher(model_manager_->resolver().repository_for(ref, {}), nullptr, {}, target).run();
+    };
+    if (!bundle_complete(checkpoint)) fetch();
+    fs::path dir = bundle_dir(checkpoint);"""
+new_s3 = """    const std::string checkpoint = model_info.checkpoint();
+    const fs::path initial_dir = bundle_dir(checkpoint);
+    std::string target = require_supported_gpu(
+        initial_dir.empty() ? json() : read_info_file(initial_dir));
+    device_type_ = DEVICE_GPU;
+
+    const auto fetch = [&] {
+        const models::ArtifactRef ref =
+            bundle_ref(checkpoint, model_manager_->download_source_for(model_info));
+        BundleFetcher(model_manager_->resolver().repository_for(ref, {}), nullptr, {}).run();
+    };
+    if (!bundle_complete(checkpoint)) fetch();
+    fs::path dir = bundle_dir(checkpoint);
+    if (!dir.empty()) target = require_supported_gpu(read_info_file(dir));"""
+assert old_s3 in srv
+srv = srv.replace(old_s3, new_s3, 1)
+
+old_s4 = """            const QuickStart start = quick_start(read_json_file(dir / kInfoFile), detect_supported_gpu());"""
+new_s4 = """            const json bundle_info = read_json_file(dir / kInfoFile);
+            const QuickStart start = quick_start(bundle_info, detect_supported_gpu(bundle_info));"""
+assert old_s4 in srv
+srv = srv.replace(old_s4, new_s4, 1)
+
 with open("src/cpp/server/backends/loom/loom_server.cpp", "w") as f:
     f.write(srv)
 '
