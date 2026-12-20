@@ -156,6 +156,25 @@ with open("src/cpp/server/backends/loom/loom_server.cpp", "r") as f:
 
 srv = srv.replace("class BundleFetcher {", "std::string detect_supported_gpu(const json& info = json(),\n                                 loom::TargetList* found = nullptr);\n\nclass BundleFetcher {", 1)
 
+old_ctor = """    // A non-empty `target` refuses a bundle that does not support it before its
+    // weights download.
+    BundleFetcher(std::unique_ptr<models::FetchableRepository> repository,
+                  DownloadProgressCallback progress, utils::CancelToken cancel,
+                  std::string target = "")
+        : repository_(std::move(repository)), repo_id_(repository_->ref().repo_id),
+          progress_(std::move(progress)), cancel_(std::move(cancel)),
+          target_(std::move(target)) {}"""
+new_ctor = """    // When `check_gpu` is true, refuses a bundle that does not support the
+    // detected GPU before its weights download.
+    BundleFetcher(std::unique_ptr<models::FetchableRepository> repository,
+                  DownloadProgressCallback progress, utils::CancelToken cancel,
+                  bool check_gpu = false)
+        : repository_(std::move(repository)), repo_id_(repository_->ref().repo_id),
+          progress_(std::move(progress)), cancel_(std::move(cancel)),
+          check_gpu_(check_gpu) {}"""
+assert old_ctor in srv
+srv = srv.replace(old_ctor, new_ctor, 1)
+
 old_s1 = """        if (!target_.empty() && info_file != bundle_files.end()) {
             card_plan.files.push_back(bundle_download(*info_file, listing.revision));
         }
@@ -164,14 +183,13 @@ old_s1 = """        if (!target_.empty() && info_file != bundle_files.end()) {
             !loom::bundle_supports_target(read_json_file(dir_ / loom::kInfoFile), target_)) {
             throw std::runtime_error(repo_id_ + " is not supported on this GPU (" + target_ + ")");
         }"""
-new_s1 = """        if (info_file != bundle_files.end()) {
+new_s1 = """        if (check_gpu_ && info_file != bundle_files.end()) {
             card_plan.files.push_back(bundle_download(*info_file, listing.revision));
         }
         execute(card_plan, nullptr);
-        if (info_file != bundle_files.end()) {
+        if (check_gpu_ && info_file != bundle_files.end()) {
             const json info = read_json_file(dir_ / loom::kInfoFile);
-            const std::string resolved_target =
-                target_.empty() ? detect_supported_gpu(info) : target_;
+            const std::string resolved_target = detect_supported_gpu(info);
             if (!resolved_target.empty() && !loom::bundle_supports_target(info, resolved_target)) {
                 throw std::runtime_error(repo_id_ + " is not supported on this GPU (" +
                                          resolved_target + ")");
@@ -179,6 +197,9 @@ new_s1 = """        if (info_file != bundle_files.end()) {
         }"""
 assert old_s1 in srv
 srv = srv.replace(old_s1, new_s1, 1)
+
+assert "    std::string target_;" in srv
+srv = srv.replace("    std::string target_;", "    bool check_gpu_ = false;", 1)
 
 old_s2 = """std::string detect_supported_gpu(std::vector<std::string>* found = nullptr) {
     try {
@@ -248,13 +269,20 @@ new_s3 = """    const std::string checkpoint = model_info.checkpoint();
     const auto fetch = [&] {
         const models::ArtifactRef ref =
             bundle_ref(checkpoint, model_manager_->download_source_for(model_info));
-        BundleFetcher(model_manager_->resolver().repository_for(ref, {}), nullptr, {}).run();
+        BundleFetcher(model_manager_->resolver().repository_for(ref, {}), nullptr, {}, true).run();
     };
     if (!bundle_complete(checkpoint)) fetch();
-    fs::path dir = bundle_dir(checkpoint);
-    if (!dir.empty()) target = require_supported_gpu(read_info_file(dir));"""
+    fs::path dir = bundle_dir(checkpoint);"""
 assert old_s3 in srv
 srv = srv.replace(old_s3, new_s3, 1)
+
+old_s3b = """    const json info = read_info_file(dir);
+    if (!loom::bundle_supports_target(info, target)) {"""
+new_s3b = """    const json info = read_info_file(dir);
+    target = require_supported_gpu(info);
+    if (!loom::bundle_supports_target(info, target)) {"""
+assert old_s3b in srv
+srv = srv.replace(old_s3b, new_s3b, 1)
 
 old_s4 = """            const QuickStart start = quick_start(read_json_file(dir / kInfoFile), detect_supported_gpu());"""
 new_s4 = """            const json bundle_info = read_json_file(dir / kInfoFile);
