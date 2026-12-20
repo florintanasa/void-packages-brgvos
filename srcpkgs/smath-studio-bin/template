@@ -1,0 +1,71 @@
+# Template file for 'smath-studio-bin'
+pkgname=smath-studio-bin
+version=1.5.0.9678
+revision=1
+_ver="${version//./_}"
+archs="x86_64"
+create_wrksrc=yes
+hostmakedepends="icoutils"
+depends="mono libgdiplus"
+short_desc="Mathematical notebook program with WYSIWYG editor and units support"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="custom:SMathStudio"
+homepage="https://smath.com"
+distfiles="https://smath.com/en-US/files/Download/NKnL7/SMathStudioDesktop.${_ver}.Mono.tar.gz"
+checksum=8cc386d9d5b66befb102b3aca77c23543939bebdce82b137e1cba91df0d005a2
+repository=nonfree
+restricted=yes
+nostrip=yes
+noverifyrdeps=yes
+
+do_install() {
+	vmkdir opt/smath-studio
+	vcopy * opt/smath-studio
+
+	vmkdir usr/bin
+	cat > "${DESTDIR}/usr/bin/smath-studio" << 'WRAPPER'
+#!/bin/sh
+export MONO_IOMAP=all
+export LC_ALL=C
+export XMODIFIERS=""
+if [ $# -gt 0 ] && [ -e "$1" ]; then
+	TARGET="$(realpath "$1")"
+	shift
+	cd /opt/smath-studio || exit 1
+	exec mono ./SMathStudio_Desktop.exe "$TARGET" "$@"
+fi
+cd /opt/smath-studio || exit 1
+exec mono ./SMathStudio_Desktop.exe "$@"
+WRAPPER
+	chmod 0755 "${DESTDIR}/usr/bin/smath-studio"
+
+	# Extract high-res icon from SMathStudio_Desktop.exe
+	wrestool -x -t 14 SMathStudio_Desktop.exe -o smath.ico 2>/dev/null || true
+	if [ -s smath.ico ]; then
+		icotool -x -o . smath.ico 2>/dev/null || true
+		for png in smath_*_48x48x32.png smath_*_32x32x32.png smath_*.png; do
+			if [ -f "$png" ]; then
+				vinstall "$png" 0644 usr/share/pixmaps smath-studio.png
+				vinstall "$png" 0644 usr/share/icons/hicolor/48x48/apps smath-studio.png
+				break
+			fi
+		done
+	fi
+
+	vmkdir usr/share/applications
+	cat > "${DESTDIR}/usr/share/applications/smath-studio.desktop" << 'DESKTOP'
+[Desktop Entry]
+Name=SMath Studio
+GenericName=Mathematical Notebook
+Comment=Mathematical notebook program with WYSIWYG editor and units support
+Exec=smath-studio %f
+Icon=smath-studio
+Terminal=false
+Type=Application
+StartupWMClass=SMath Solver - [Pagina1]
+Categories=Education;Science;Math;Engineering;
+MimeType=application/x-smath;
+DESKTOP
+
+	vlicense EULA/SMathStudio_EULA_ENG.rtf
+}
