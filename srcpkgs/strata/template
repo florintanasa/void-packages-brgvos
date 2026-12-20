@@ -1,13 +1,13 @@
 # Template file for 'strata'
 pkgname=strata
 version=1.4.0
-revision=1
+revision=2
 build_style=cargo
 make_build_args="--ignore-rust-version"
 # Exclude non-free RAR extraction capabilities to respect strict open-source policy
 cargo_features="--no-default-features"
 hostmakedepends="pkg-config"
-makedepends="gtk4-devel gtksourceview5-devel poppler-glib-devel fontconfig-devel gstreamer1-devel gst-plugins-base1-devel glib-devel"
+makedepends="gtk4-devel gtksourceview5-devel poppler-glib-devel fontconfig-devel gstreamer1-devel gst-plugins-base1-devel glib-devel oniguruma-devel"
 # Core and optional dependencies mapping Arch to Void Linux layout
 # Includes SMB network shares, AppImage icon extraction, and camera RAW preview engines
 depends="bubblewrap gvfs gvfs-smb ffmpeg ffmpegthumbnailer fontconfig
