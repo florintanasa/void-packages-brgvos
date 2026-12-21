@@ -1,7 +1,7 @@
 # Template file for 'lemonade-server'
 pkgname=lemonade-server
 version=2026.51.5
-revision=2
+revision=3
 _httplibver=0.67.0
 build_style=cmake
 configure_args="-G Ninja -D FETCHCONTENT_FULLY_DISCONNECTED=ON
