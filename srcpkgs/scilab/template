@@ -1,0 +1,84 @@
+# Template file for 'scilab'
+pkgname=scilab
+version=2027.0.0
+revision=1
+archs="x86_64"
+python_version=3
+build_wrksrc="scilab"
+build_style=gnu-configure
+configure_args="--prefix=/opt/scilab --libdir=/opt/scilab/lib --without-modelica --with-jdk=/usr/lib/jvm/openjdk21"
+hostmakedepends="tar xz pkg-config gcc-fortran ocaml ocaml-findlib ocaml-num openjdk21 gettext patchelf unzip zip"
+makedepends="libgomp-devel MesaLib-devel glu-devel libX11-devel libXt-devel libXext-devel libXrender-devel"
+depends="libquadmath libgfortran openjdk21-jre glu libX11 libXt libXext libXrender"
+short_desc="Free and open source software for numerical computation and Xcos modeling"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-only"
+homepage="https://scilab.org"
+distfiles="https://gitlab.com/scilab/scilab/-/archive/${version}/scilab-${version}.tar.gz
+ https://www.scilab.org/download/${version}/prerequirements-scilab-${version}.bin.x86_64-linux-gnu.tar.xz"
+
+checksum="93e37b827544e039f372a7abdcef2728ffc9186c14236f58076a4b115df000f1
+ 08c603411d8de34979ac89e215435fe4d595f8029253cf2b2170240d604af7bd"
+
+skip_extraction="prerequirements-scilab-${version}.bin.x86_64-linux-gnu.tar.xz"
+nostrip=yes
+noverifyrdeps=yes
+
+post_extract() {
+	tar -xJf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/prerequirements-scilab-${version}.bin.x86_64-linux-gnu.tar.xz" -C "${wrksrc}/scilab"
+}
+
+pre_configure() {
+	export PATH="${wrksrc}/scilab/usr/bin:${PATH}"
+	export LD_LIBRARY_PATH="${wrksrc}/scilab/lib/thirdparty:${wrksrc}/scilab/lib/thirdparty/redist:${wrksrc}/scilab/usr/lib:${LD_LIBRARY_PATH}"
+	export PKG_CONFIG_PATH="${wrksrc}/scilab/usr/lib/pkgconfig:${PKG_CONFIG_PATH}"
+	export LDFLAGS="-Wl,--no-as-needed -Wl,-rpath-link,${wrksrc}/scilab/lib/thirdparty:${wrksrc}/scilab/lib/thirdparty/redist:${wrksrc}/scilab/usr/lib"
+}
+
+post_build() {
+	make help
+}
+
+post_install() {
+	# Copy bundled thirdparty libraries, JARs, Tcl/Tk and JRE into /opt/scilab
+	cp -a "${wrksrc}/scilab/lib/thirdparty" "${DESTDIR}/opt/scilab/lib/"
+	cp -a "${wrksrc}/scilab/thirdparty" "${DESTDIR}/opt/scilab/"
+	mkdir -p "${DESTDIR}/opt/scilab/thirdparty/java"
+	rm -rf "${DESTDIR}/opt/scilab/thirdparty/java" && cp -rL "${wrksrc}/scilab/java/jre" "${DESTDIR}/opt/scilab/thirdparty/java" && chmod -R u+w "${DESTDIR}/opt/scilab/thirdparty/java"
+	cp -a "${wrksrc}/scilab/modules/tclsci/tcl" "${DESTDIR}/opt/scilab/share/scilab/modules/tclsci/"
+
+	# Fix classpath paths from build directory to $SCILAB
+	sed -i "s#${wrksrc}/scilab#\$SCILAB/../..#g" "${DESTDIR}/opt/scilab/share/scilab/etc/classpath.xml"
+
+	# Move binaries from /usr/bin into /opt/scilab/bin so $ORIGIN and $SCI resolve cleanly
+	vmkdir opt/scilab/bin
+	mv "${DESTDIR}/usr/bin/"* "${DESTDIR}/opt/scilab/bin/"
+
+	# Set relative rpath on binaries and Scilab shared libraries
+	for bin in "${DESTDIR}/opt/scilab/bin/"*-bin; do
+		if [ -f "$bin" ] && [ ! -L "$bin" ]; then
+			patchelf --set-rpath '$ORIGIN:$ORIGIN/../lib/scilab:$ORIGIN/../lib/thirdparty:$ORIGIN/../lib/thirdparty/redist' "$bin"
+		fi
+	done
+	find "${DESTDIR}/opt/scilab/lib/scilab/" -maxdepth 1 -name '*.so*' -type f -exec patchelf \
+		--set-rpath '$ORIGIN:$ORIGIN/../thirdparty:$ORIGIN/../thirdparty/redist' {} \;
+
+	# Symlink executables into /usr/bin
+	for exe in scilab scilab-cli scilab-adv-cli xcos scinotes; do
+		if [ -e "${DESTDIR}/opt/scilab/bin/$exe" ]; then
+			ln -sf "/opt/scilab/bin/$exe" "${DESTDIR}/usr/bin/$exe"
+		fi
+	done
+
+	# Install desktop entries and icons
+	if [ -d "${DESTDIR}/opt/scilab/share/applications" ]; then
+		vmkdir usr/share/applications
+		vcopy "${DESTDIR}/opt/scilab/share/applications/*" usr/share/applications
+	fi
+	if [ -d "${DESTDIR}/opt/scilab/share/icons" ]; then
+		vmkdir usr/share/icons
+		vcopy "${DESTDIR}/opt/scilab/share/icons/*" usr/share/icons
+	fi
+
+	vlicense "${wrksrc}/scilab/COPYING"
+}
