@@ -1,7 +1,7 @@
 # Template file for 'rlabplus'
 pkgname=rlabplus
 version=3.1.4.2
-revision=1
+revision=2
 _pkgver="3.1.4.2-b"
 build_wrksrc="rlab-3.1.4-gcc"
 build_style=gnu-configure
@@ -11,7 +11,7 @@ hostmakedepends="bison gcc-fortran pkg-config tar"
 makedepends="openblas-devel lapack-devel gsl-devel hdf5-devel libcurl-devel readline-devel ncurses-devel\
  gc-devel glpk-devel SuiteSparse-devel arpack-ng-devel plplot-devel sqlite-devel libX11-devel libXtst-devel\
  libXinerama-devel libxkbcommon-devel gnuplot"
-depends="gnuplot less"
+depends="gnuplot less ngspice which"
 short_desc="Interactive scientific programming environment for numerical prototyping"
 maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
 license="GPL-2.0-or-later"
