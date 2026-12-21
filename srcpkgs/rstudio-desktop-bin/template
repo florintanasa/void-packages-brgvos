@@ -1,7 +1,7 @@
 # Template for 'rstudio-desktop-bin'
 pkgname=rstudio-desktop-bin
-version=2026.10.0
-_revision=233
+version=2026.12.0
+_revision=298
 short_desc="Powerful integrated development environment (IDE) for R"
 revision=1
 archs="x86_64"
@@ -11,7 +11,7 @@ homepage="https://posit.co"
 license="AGPL-3.0-only"
 distfiles="https://download1.rstudio.org/electron/jammy/amd64/rstudio-${version}-${_revision}-amd64-debian.tar.gz"
 
-checksum="7e52073d3849fa8c2e4e7cdf8a24ad12698fe54b3c4300e0d93a8aff83070e5c"
+checksum=1b87c86ac1738195004fa00df2b8abec759c39b572aed8244470e1316200588b
 
 nopie=yes
 nostrip=yes
