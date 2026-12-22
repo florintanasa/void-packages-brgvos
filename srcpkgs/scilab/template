@@ -1,12 +1,12 @@
 # Template file for 'scilab'
 pkgname=scilab
 version=2027.0.0
-revision=1
+revision=2
 archs="x86_64"
 python_version=3
 build_wrksrc="scilab"
 build_style=gnu-configure
-configure_args="--prefix=/opt/scilab --libdir=/opt/scilab/lib --without-modelica --with-jdk=/usr/lib/jvm/openjdk21"
+configure_args="--prefix=/opt/scilab --libdir=/opt/scilab/lib --with-jdk=/usr/lib/jvm/openjdk21"
 hostmakedepends="tar xz pkg-config gcc-fortran ocaml ocaml-findlib ocaml-num openjdk21 gettext patchelf unzip zip"
 makedepends="libgomp-devel MesaLib-devel glu-devel libX11-devel libXt-devel libXext-devel libXrender-devel"
 depends="libquadmath libgfortran openjdk21-jre glu libX11 libXt libXext libXrender"
