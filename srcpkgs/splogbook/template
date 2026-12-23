@@ -1,6 +1,6 @@
 # Template file for 'splogbook'
 pkgname=splogbook
-version=1.4.1
+version=1.5.0
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
@@ -14,7 +14,7 @@ license="GPL-3.0-or-later"
 homepage="https://splogbook.org"
 distfiles="https://github.com/sp6ina/SPLogbook/archive/refs/tags/v${version}.tar.gz"
 
-checksum=379403c7365c1e4402dba8ab9ab495c306fe6fc0c815b087129069748b15621e
+checksum=f2040db4817524cb575498fbb9a40822f35a654fd4e10b42b5d039d25a2faff9
 
 post_install() {
 	# Install License
