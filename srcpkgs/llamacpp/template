@@ -1,6 +1,6 @@
 # Template file for 'llamacpp'
 pkgname=llamacpp
-version=1.1.1
+version=1.2.0
 revision=1
 build_style=cmake
 configure_args="-DGGML_VULKAN=ON -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=OpenBLAS -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_TESTS=OFF -DCMAKE_INSTALL_LIBDIR=lib"
@@ -24,7 +24,7 @@ license="MIT"
 homepage="https://github.com/ggml-org/llama.cpp"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz>llamacpp-${version}.tar.gz"
 
-checksum=fc070bab744397dba8bff7caf1b14346ff6305418da6a456ac5b74e293e4ed7b
+checksum=37b7738ab4410424bc0534720c39b9cfd0157f2ee99f971b2428f512c386f895
 
 post_install() {
 	# 1. Create service private storage directories and drop-in config path
