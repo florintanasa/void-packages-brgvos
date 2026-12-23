@@ -1,7 +1,7 @@
 # Template file for 'rlabplus'
 pkgname=rlabplus
 version=3.1.4.2
-revision=2
+revision=3
 _pkgver="3.1.4.2-b"
 build_wrksrc="rlab-3.1.4-gcc"
 build_style=gnu-configure
@@ -55,11 +55,29 @@ do_install() {
 		"${DESTDIR}/usr/bin/rlab3"
 
     for d in "${DESTDIR}/usr/lib"/rlab64-*; do
-		[ -d "$d" ] && ln -s "$(basename "$d")" "${DESTDIR}/usr/lib/rlab3"
+		[ -d "$d" ] && ln -sfn "$(basename "$d")" "${DESTDIR}/usr/lib/rlab3"
 	done
 	if [ -f "${DESTDIR}/usr/bin/rlab3" ] && [ ! -e "${DESTDIR}/usr/bin/rlab" ]; then
 		ln -s rlab3 "${DESTDIR}/usr/bin/rlab"
 	fi
+
+    # Install ngspice toolbox integration (available as ngspice.r in source tree)
+	for d in "${DESTDIR}/usr/lib"/rlab64-*; do
+		if [ -d "$d/toolbox" ] && [ -f "${wrksrc}/${build_wrksrc}/toolbox/ngspice.r" ]; then
+			cp -a "${wrksrc}/${build_wrksrc}/toolbox/ngspice.r" "$d/rlib/ngspice.r3"
+			sed -i '1i require libstdio libsystem' "$d/rlib/ngspice.r3"
+			sed -i 's/WHICH=reads("|which which");/WHICH="which";/' "$d/rlib/ngspice.r3"
+			sed -i 's/if (sum(strlen(WHICH))<strlen("which"))/if (0)/' "$d/rlib/ngspice.r3"
+			sed -i 's#NGSPICE_CMD = _rc = reads("|" + WHICH + " ngspice 2>/dev/null");#NGSPICE_CMD = "/usr/bin/ngspice";#' "$d/rlib/ngspice.r3"
+			sed -i '/"NGSPICE_CMD = " ?/d;/NGSPICE_CMD?/d' "$d/rlib/ngspice.r3"
+			sed -i 's/^spice\.\([a-z]*\) = function (/spice_\1 = function(/' "$d/rlib/ngspice.r3"
+			sed -i 's/\bscript\b/ckt_script/g' "$d/rlib/ngspice.r3"
+			sed -i 's/^\([[:space:]]*\)else[[:space:]]*$/\1} else {/' "$d/rlib/ngspice.r3"
+			sed -i 's/^[[:space:]]*else if/} else { if/' "$d/rlib/ngspice.r3"
+			sed -i 's/system(/_rc = reads("|" + /g' "$d/rlib/ngspice.r3"
+			printf '\nspice = << exec = spice_exec; fork = spice_fork; raw = spice_raw >>;\n' >> "$d/rlib/ngspice.r3"
+		fi
+	done
 
     # Fix permissions on installed library/toolbox files (e.g. spy.r3 was 0600)
 	chmod -R a+rX "${DESTDIR}/usr/lib"/rlab64-* "${DESTDIR}/usr/include/rlab"
