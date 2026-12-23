@@ -1,0 +1,23 @@
+# Template file for 'libreoffice-writeragent'
+pkgname=libreoffice-writeragent
+version=0.9.10
+revision=1
+python_version=3
+hostmakedepends="unzip"
+depends="libreoffice-common"
+short_desc="AI assistant extension for LibreOffice Writer, Calc, and Impress"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/KeithCu/writeragent"
+distfiles="https://github.com/KeithCu/writeragent/releases/download/${version}/WriterAgent.oxt>WriterAgent-${version}.oxt"
+
+checksum=7dd7edc1a602f1b496559ab86b34e1c51592b5e83703aa17e3ce4aa5e084dedd
+
+skip_extraction="WriterAgent-${version}.oxt"
+
+do_install() {
+	vmkdir usr/lib/libreoffice/share/extensions/writeragent
+	unzip -qo "${XBPS_SRCDISTDIR}/${pkgname}-${version}/WriterAgent-${version}.oxt" \
+		-d "${DESTDIR}/usr/lib/libreoffice/share/extensions/writeragent"
+	chmod -R a+rX,go-w "${DESTDIR}/usr/lib/libreoffice/share/extensions/writeragent"
+}
