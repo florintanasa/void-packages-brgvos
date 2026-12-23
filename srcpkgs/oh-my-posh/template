@@ -1,6 +1,6 @@
 # Template file for 'oh-my-posh'
 pkgname=oh-my-posh
-version=33.4.2
+version=33.4.4
 revision=1
 hostmakedepends="git go"
 short_desc="Prompt theme engine for any shell written in Go"
@@ -9,7 +9,7 @@ license="MIT"
 homepage="https://ohmyposh.dev"
 distfiles="https://github.com/JanDeDobbeleer/oh-my-posh/archive/refs/tags/v${version}.tar.gz"
 
-checksum=a9eb658527d143390c370dd7191d1043815ffba0e52c28b316d5899c719e17ef
+checksum=7b1d1d32d0813a8f5dbd53aac584b9aac153bc06cf53c927ce6d7410174d3646
 
 do_build() {
 	cd src
