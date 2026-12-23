@@ -1,6 +1,6 @@
 # Template file for 'serial-studio'
 pkgname=serial-studio
-version=4.2.3
+version=4.2.4
 revision=1
 build_style=cmake
 configure_args="-DBUILD_GPL3=ON"
@@ -15,7 +15,7 @@ license="GPL-3.0-only"
 homepage="https://serial-studio.com/"
 distfiles="https://github.com/Serial-Studio/Serial-Studio/archive/refs/tags/v${version}.tar.gz"
 
-checksum=6c5a707cedb496252f7cd3ed78d37c88333ca84ef9e87097b26248be28c281d0
+checksum=146bf7753c345119d9dd0914401d87be133938504a4a6ef00b2d67ff0eb09a44
 
 post_patch() {
 	sed -i '/qt_generate_deploy_qml_app_script/,/)/d' app/CMakeLists.txt
