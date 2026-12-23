@@ -1,0 +1,21 @@
+# Template file for 'libreoffice-comppad'
+pkgname=libreoffice-comppad
+version=0.6.03
+revision=1
+python_version=3
+hostmakedepends="unzip"
+depends="libreoffice-writer python3-numpy python3-matplotlib"
+short_desc="LibreOffice Writer extension for live units-aware calculations"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-or-later"
+homepage="https://sourceforge.net"
+distfiles="${SOURCEFORGE_SITE}/comppad/comppad_${version}.oxt"
+checksum=9ebbd64fb0ab26a2364fb9251e34222f2f5ba282aeed644473a09d96c753aba4
+skip_extraction="comppad_${version}.oxt"
+
+do_install() {
+	vmkdir usr/lib/libreoffice/share/extensions/comppad
+	unzip -qo "${XBPS_SRCDISTDIR}/${pkgname}-${version}/comppad_${version}.oxt" \
+		-d "${DESTDIR}/usr/lib/libreoffice/share/extensions/comppad"
+	chmod -R a+rX,go-w "${DESTDIR}/usr/lib/libreoffice/share/extensions/comppad"
+}
