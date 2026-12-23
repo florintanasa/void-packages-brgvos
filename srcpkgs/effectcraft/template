@@ -1,6 +1,6 @@
 # Template for 'effectcraft'
 pkgname=effectcraft
-version=0.26.0
+version=0.27.0
 revision=1
 build_style=cargo
 make_build_args="-p effectcraft -p effectcraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/effectcraft"
 distfiles="https://github.com/storytold/effectcraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=c63bc708a0190b54ac14d059d80e24530eb6e60367274380738322a0d5954ec7
+checksum=38375a46f79e5c4c4da3036c91a98c58640b4cabbbf87f9e026a3e87149e8284
 
 do_install() {
 	# 1. Install application for Desktop and command line (CLI)
