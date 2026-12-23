@@ -1,6 +1,6 @@
 # Template file for 'oficina-cam'
 pkgname=oficina-cam
-version=0.98.0
+version=0.99.0
 revision=1
 _occt_js_ver=0.0.23
 _npm_host="registry.npmjs.org"
@@ -16,7 +16,7 @@ license="MIT"
 homepage="https://www.oficinacam.com/"
 distfiles="https://github.com/gitalexcampos/oficina-cam/archive/refs/tags/v${version}.tar.gz"
 
-checksum="c9b6f49e05ea3333e9dd1b11efc9d13f2cd42fdec6828baf469f58fab981e008"
+checksum=73262a977ba4a71641707db8e9bba58d3ac750b1161a14f15d23deb2bfaf02b0
 
 post_fetch() {
 	local _cache="${XBPS_SRCDISTDIR}/${pkgname}-${version}/npm-cache"
