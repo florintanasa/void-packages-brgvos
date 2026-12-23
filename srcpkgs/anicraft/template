@@ -1,6 +1,6 @@
 # Template for 'anicraft'
 pkgname=anicraft
-version=0.3.0
+version=0.4.0
 revision=1
 build_style=cargo
 make_build_args="-p anicraft -p anicraft-cli"
@@ -12,7 +12,7 @@ license="Apache-2.0, MIT"
 homepage="https://getartcraft.com/apps/anicraft"
 distfiles="https://github.com/storytold/anicraft/archive/refs/tags/v${version}.tar.gz"
 
-checksum=a0c43156a4ee4b4c2bc541f0dca7e580c78e26ae64680b67a8e44264b3dda448
+checksum=6fa962bbdfa65d34095ea796672664c893f628bced044cb3cfc04b75feaadc71
 
 do_install() {
 	# 1. Install application for Desktop and command line (CLI) 
