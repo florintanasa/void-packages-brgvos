@@ -1,8 +1,8 @@
 # Template file for 'xdna-driver-git'
 pkgname=xdna-driver-git
-version=2026.12.08.0
+version=2026.12.24.0
 _branch=main
-_commit=82e6f324dc7702f06919cba4758fda482f3ca22d
+_commit=cb40f9a565745af47e7022205b6a4aa409a0834a
 revision=1
 build_style=cmake
 configure_args="-DREG_BUILD=OFF -DCMAKE_INSTALL_LIBDIR=lib -DCPACK_GENERATOR=TGZ -DXDNA_CPACK_LINUX_PKG_FLAVOR=arch"
