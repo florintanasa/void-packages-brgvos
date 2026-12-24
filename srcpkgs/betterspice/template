@@ -1,0 +1,121 @@
+# Template file for 'betterspice'
+pkgname=betterspice
+version=1.2.0
+revision=1
+python_version=3
+build_wrksrc="src-tauri"
+build_style=cargo
+configure_args="--features custom-protocol"
+make_install_args="--path . --force"
+hostmakedepends="pkg-config nodejs cargo rust rustup tar unzip"
+makedepends="libwebkit2gtk41-devel gtk+3-devel libsoup3-devel openssl-devel
+ libayatana-appindicator-devel"
+depends="ngspice"
+short_desc="Live circuit simulator with native MNA engine and ngspice integration"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="custom:AGPL-3.0-or-later-with-Commons-Clause"
+homepage="https://bspicesim.com"
+distfiles="https://github.com/arwidcool/BetterSPICE/archive/refs/tags/betterspice-v${version}.tar.gz
+ https://github.com/arwidcool/BetterSPICE/releases/download/betterspice-v${version}/BetterSPICE-${version}-Model-Library.zip"
+checksum="eb0be32a48fa2e2bdb0e8533ccdf1faf4d2f231dbc3434a0950b8a6ee4e75aee
+ 224594f1746a76298e49516a8727f9fa2b95c1e82d30a7eb769c42483f674791"
+skip_extraction="BetterSPICE-${version}-Model-Library.zip"
+restricted=yes
+
+post_fetch() {
+	local _cache_dir="${XBPS_SRCDISTDIR}/${pkgname}-${version}"
+	local _ui_tar="${_cache_dir}/ui-dist-${version}.tar.gz"
+	if [ ! -f "${_ui_tar}" ]; then
+		local _tmp=$(mktemp -d)
+		tar -xzf "${_cache_dir}/betterspice-v${version}.tar.gz" -C "${_tmp}"
+		cd "${_tmp}/BetterSPICE-betterspice-v${version}"
+
+		export RUSTUP_HOME="${_tmp}/rustup"
+		export CARGO_HOME="${_tmp}/cargo"
+		export PATH="${CARGO_HOME}/bin:${PATH}"
+
+		rustup-init -y --no-modify-path --default-toolchain stable --profile minimal --target wasm32-unknown-unknown
+		cargo install wasm-bindgen-cli --version 0.2.129 --locked
+
+		cd ui
+		npm ci --ignore-scripts --cache "${_tmp}/npm-cache"
+		cd ..
+		bash scripts/build-wasm.sh
+		cd ui
+		npm run build
+		cd ..
+
+		tar -czf "${_ui_tar}" -C ui dist
+		rm -rf "${_tmp}"
+	fi
+}
+
+pre_build() {
+	local _ui_tar="${XBPS_SRCDISTDIR}/${pkgname}-${version}/ui-dist-${version}.tar.gz"
+	tar -xzf "${_ui_tar}" -C "${wrksrc}/ui"
+}
+
+post_build() {
+	cd "${wrksrc}"
+	cargo build --release --offline -p bs-cli
+}
+
+post_install() {
+	vlicense "${wrksrc}/LICENSE"
+
+	# Install bspice CLI / MCP server
+	vbin "${wrksrc}/target/release/bspice"
+
+	# Install runtime resources expected next to /usr/bin (../lib/BetterSPICE/)
+	vmkdir usr/lib/BetterSPICE/docs/manual
+	cp -a "${wrksrc}/examples" "${DESTDIR}/usr/lib/BetterSPICE/"
+	cp -a "${wrksrc}/parts" "${DESTDIR}/usr/lib/BetterSPICE/"
+	cp -a "${wrksrc}/src-tauri/icons/filetypes" "${DESTDIR}/usr/lib/BetterSPICE/icons/"
+	vinstall "${wrksrc}/docs/manual/BetterSPICE-User-Manual.pdf" 0644 \
+		usr/lib/BetterSPICE/docs/manual
+
+	# Extract vendor model library directly into DESTDIR for betterspice-models subpackage
+	unzip -q "${XBPS_SRCDISTDIR}/${pkgname}-${version}/BetterSPICE-${version}-Model-Library.zip" \
+		-d "${DESTDIR}/usr/lib/BetterSPICE"
+	chmod -R a+rX,go-w "${DESTDIR}/usr/lib/BetterSPICE/models"
+
+	# Desktop icons
+	vinstall "${wrksrc}/src-tauri/icons/32x32.png" 0644 \
+		usr/share/icons/hicolor/32x32/apps betterspice.png
+	vinstall "${wrksrc}/src-tauri/icons/128x128.png" 0644 \
+		usr/share/icons/hicolor/128x128/apps betterspice.png
+	vinstall "${wrksrc}/src-tauri/icons/128x128@2x.png" 0644 \
+		usr/share/icons/hicolor/256x256/apps betterspice.png
+
+	# Desktop launcher with BSPICE_NGSPICE pointing to system libngspice.so
+	vmkdir usr/share/applications
+	cat > "${DESTDIR}/usr/share/applications/betterspice.desktop" <<-'EOF'
+	[Desktop Entry]
+	Name=BetterSPICE
+	Comment=Live circuit simulator with native MNA engine and ngspice runs
+	Exec=env BSPICE_NGSPICE=/usr/lib/libngspice.so betterspice %f
+	Terminal=false
+	Type=Application
+	Categories=Engineering;Electronics;Development;
+	Icon=betterspice
+	MimeType=application/x-betterspice-circuit;application/x-betterspice-part;application/x-betterspice-symbol;
+	StartupWMClass=betterspice
+	EOF
+
+	# Default BSPICE_NGSPICE & BSPICE_MODELS environment variables for CLI & GUI
+	vmkdir etc/profile.d
+	cat > "${DESTDIR}/etc/profile.d/betterspice.sh" <<-'EOF'
+	export BSPICE_NGSPICE="${BSPICE_NGSPICE:-/usr/lib/libngspice.so}"
+	[ -d /usr/lib/BetterSPICE/models ] && export BSPICE_MODELS="${BSPICE_MODELS:-/usr/lib/BetterSPICE/models}"
+	EOF
+	chmod 0644 "${DESTDIR}/etc/profile.d/betterspice.sh"
+}
+
+betterspice-models_package() {
+	nostrip=yes
+	short_desc+=" - vendor SPICE model library"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/lib/BetterSPICE/models
+	}
+}
