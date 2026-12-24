@@ -1,7 +1,7 @@
 # Template file for 'lemonade-server'
 pkgname=lemonade-server
-version=2026.51.5
-revision=3
+version=2026.52.0
+revision=1
 _httplibver=0.67.0
 build_style=cmake
 configure_args="-G Ninja -D FETCHCONTENT_FULLY_DISCONNECTED=ON
@@ -28,7 +28,7 @@ homepage="https://github.com/lemonade-sdk/lemonade"
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz>lemonade-${version}.tar.gz
  https://github.com/yhirose/cpp-httplib/archive/refs/tags/v${_httplibver}.tar.gz>cpp-httplib-${_httplibver}.tar.gz"
 
-checksum="ea9864f6b2eb8930636c4b419a7df76de75679687b3737543895cc9eb3ca2e0e
+checksum="1a84bf951dab67b3c963e6faea09c035b48f8eaecac2acca0b8b892429e6c63c
  be711ddaf7a3655d8f23aa5655709250b24d247aedd4b2629989d18b6164e5be"
 
 build_wrksrc="lemonade-${version}"
@@ -250,9 +250,16 @@ srv = srv.replace(old_s2, new_s2, 1)
 srv = srv.replace("Loom requires an AMD Strix Halo (gfx1151)", "Loom requires an AMD Strix Point (gfx1150), AMD Strix Halo (gfx1151)")
 
 old_s3 = """    const std::string target = require_supported_gpu();
-    device_type_ = DEVICE_GPU;
+    device_type_ = DEVICE_GPU;"""
+new_s3 = """    const std::string checkpoint = model_info.checkpoint();
+    const fs::path initial_dir = bundle_dir(checkpoint);
+    std::string target = require_supported_gpu(
+        initial_dir.empty() ? json() : read_info_file(initial_dir));
+    device_type_ = DEVICE_GPU;"""
+assert old_s3 in srv
+srv = srv.replace(old_s3, new_s3, 1)
 
-    const std::string checkpoint = model_info.checkpoint();
+old_s3_fetch = """    const std::string checkpoint = model_info.checkpoint();
     const auto fetch = [&] {
         const models::ArtifactRef ref =
             bundle_ref(checkpoint, model_manager_->download_source_for(model_info));
@@ -260,21 +267,15 @@ old_s3 = """    const std::string target = require_supported_gpu();
     };
     if (!bundle_complete(checkpoint)) fetch();
     fs::path dir = bundle_dir(checkpoint);"""
-new_s3 = """    const std::string checkpoint = model_info.checkpoint();
-    const fs::path initial_dir = bundle_dir(checkpoint);
-    std::string target = require_supported_gpu(
-        initial_dir.empty() ? json() : read_info_file(initial_dir));
-    device_type_ = DEVICE_GPU;
-
-    const auto fetch = [&] {
+new_s3_fetch = """    const auto fetch = [&] {
         const models::ArtifactRef ref =
             bundle_ref(checkpoint, model_manager_->download_source_for(model_info));
         BundleFetcher(model_manager_->resolver().repository_for(ref, {}), nullptr, {}, true).run();
     };
     if (!bundle_complete(checkpoint)) fetch();
     fs::path dir = bundle_dir(checkpoint);"""
-assert old_s3 in srv
-srv = srv.replace(old_s3, new_s3, 1)
+assert old_s3_fetch in srv
+srv = srv.replace(old_s3_fetch, new_s3_fetch, 1)
 
 old_s3b = """    const json info = read_info_file(dir);
     if (!loom::bundle_supports_target(info, target)) {"""
