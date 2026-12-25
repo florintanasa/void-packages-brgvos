@@ -1,0 +1,49 @@
+# Template file for 'libDttSP'
+pkgname=libDttSP
+version=2026.12.25
+revision=1
+_branch=master
+_commit=2a40b00854ae08007bb11ed1e7ab1c443b3fa24d
+build_style=gnu-configure
+hostmakedepends="automake autoconf libtool pkg-config git"
+makedepends="fftw-devel jack-devel liblo-devel db-devel"
+short_desc="Software defined radio DSP core library from DTTS Microwave Society"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://github.com/florintanasa/libDttSP"
+
+do_fetch() {
+	:
+}
+
+do_extract() {
+	mkdir -p "${XBPS_BUILDDIR}"
+	cd "${XBPS_BUILDDIR}"
+	git clone --recursive https://github.com/florintanasa/libDttSP -b ${_branch} ${pkgname}-${version}
+	cd ${pkgname}-${version}
+	git switch --detach ${_commit}
+}
+
+wrksrc="${pkgname}-${version}"
+
+
+pre_configure() {
+	export CFLAGS="${CFLAGS} -std=gnu99 -fcommon"
+	./bootstrap
+}
+
+
+post_install() {
+	vmkdir usr/include/DttSP
+	vcopy "*.h" usr/include/DttSP
+}
+
+libDttSP-devel_package() {
+	depends="${sourcepkg}>=${version}_${revision}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.a"
+		vmove "usr/lib/*.so"
+	}
+}
