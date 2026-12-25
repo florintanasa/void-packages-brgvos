@@ -1,6 +1,6 @@
 # Template file for 'librewolf-bin'
 pkgname=librewolf-bin
-version=159.0
+version=162.0.1
 revision=1
 archs="x86_64"
 makedepends="xz"
@@ -13,7 +13,7 @@ changelog="https://librewolf.dev/librewolf/bsys6/releases"
 distfiles="https://dl.librewolf.net/librewolf/${version}-${revision}/librewolf-${version}-${revision}-linux-x86_64-package.tar.xz
  https://librewolf.dev/librewolf/source/raw/branch/main/LICENSE>LICENSE"
 
-checksum="a796a3c80e0c565048796a342b8eaf4d128608119c7447c43ecb5455c632f49c
+checksum="029657261048900c53d2fa7e90fcf093f746a1966e103e686949afd493dc60e7
  1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
 
 skip_extraction="LICENSE"
