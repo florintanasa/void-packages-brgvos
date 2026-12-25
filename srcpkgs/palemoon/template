@@ -1,6 +1,6 @@
 # Template file for 'palemoon'
 pkgname=palemoon
-version=35.0.3
+version=35.1.1
 revision=1
 archs="x86_64"
 makedepends="xz"
@@ -11,7 +11,7 @@ homepage="https://www.palemoon.org/"
 changelog="https://www.palemoon.org/releasenotes.shtml"
 distfiles=https://rm-eu.palemoon.org/release/palemoon-${version}.linux-x86_64-gtk3.tar.xz
 
-checksum=3bc53225ee934a59bc3b6817fa20f4b1b87506275aa656ae15b2222e42de7ea4
+checksum=760a8c579e6ee7c0beb6fe9ca268d6b2cc1f6788e7c80cf88cbdcb371b946d5b
 
 nopie=yes
 
