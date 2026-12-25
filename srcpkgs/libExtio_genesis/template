@@ -1,0 +1,43 @@
+# Template file for 'libExtio_genesis'
+pkgname=libExtio_genesis
+version=2026.12.25
+revision=1
+_branch=master
+_commit=8745c3e06782f184475f4d161e70799b463286a8
+build_style=gnu-configure
+hostmakedepends="automake autoconf libtool pkg-config git"
+makedepends="hidapi-devel"
+short_desc="ExtIO hardware driver library for Genesis G11/G59 SDR transceivers"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/florintanasa/libExtio_genesis"
+
+do_fetch() {
+	:
+}
+
+do_extract() {
+	mkdir -p "${XBPS_BUILDDIR}"
+	cd "${XBPS_BUILDDIR}"
+	git clone --recursive https://github.com/florintanasa/libExtio_genesis -b ${_branch} ${pkgname}-${version}
+	cd ${pkgname}-${version}
+	git switch --detach ${_commit}
+}
+
+wrksrc="${pkgname}-${version}"
+
+pre_configure() {
+	sed -i "s/\.libs\/libextio_genesis\.la/libextio_genesis.la/" Makefile.am
+	./bootstrap
+}
+
+post_install() {
+	vlicense LICENSE.md
+	vmkdir usr/lib/udev/rules.d
+	cat > "${DESTDIR}/usr/lib/udev/rules.d/26-xSDR.rules" <<-'EOF'
+	# Rule for G11 SDR
+	SUBSYSTEMS=="usb", ATTRS{idVendor}=="fffe", ATTRS{idProduct}=="1971", GROUP="plugdev", MODE="0660"
+	# Rule for G59 SDR
+	SUBSYSTEMS=="usb", ATTRS{idVendor}=="fffe", ATTRS{idProduct}=="1970", GROUP="plugdev", MODE="0660"
+	EOF
+}
