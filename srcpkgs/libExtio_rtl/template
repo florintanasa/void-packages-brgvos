@@ -1,0 +1,35 @@
+# Template file for 'libExtio_rtl'
+pkgname=libExtio_rtl
+version=2026.12.26
+revision=1
+_branch=master
+_commit=3a8c0b983f51b7cb3195e182eebc83033e998635
+build_style=cmake
+hostmakedepends="cmake pkg-config git"
+makedepends="libusb-devel"
+short_desc="ExtIO wrapper plugin for RTL-SDR (RTL2832U) devices on Linux"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://github.com/florintanasa/ExtIO_RTL"
+
+do_fetch() {
+	:
+}
+
+do_extract() {
+	mkdir -p "${XBPS_BUILDDIR}"
+	cd "${XBPS_BUILDDIR}"
+	git clone https://github.com/florintanasa/ExtIO_RTL -b ${_branch} ${pkgname}-${version}
+	cd ${pkgname}-${version}
+	git switch --detach ${_commit}
+	git submodule update --init librtlsdr tomlplusplus
+}
+
+wrksrc="${pkgname}-${version}"
+
+post_install() {
+	rm -rf "${DESTDIR}/usr/bin"
+	rm -rf "${DESTDIR}/usr/include"
+	rm -rf "${DESTDIR}/usr/lib/pkgconfig"
+	rm -f "${DESTDIR}"/usr/lib/librtlsdr*
+}
