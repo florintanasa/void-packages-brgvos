@@ -3,7 +3,7 @@ pkgname=libExtio_rtl
 version=2026.12.26
 revision=1
 _branch=master
-_commit=3a8c0b983f51b7cb3195e182eebc83033e998635
+_commit=05a06d9127539112257e60440452cffdbf409aa5
 build_style=cmake
 hostmakedepends="cmake pkg-config git"
 makedepends="libusb-devel"
@@ -23,6 +23,8 @@ do_extract() {
 	cd ${pkgname}-${version}
 	git switch --detach ${_commit}
 	git submodule update --init librtlsdr tomlplusplus
+	sed -i "s/#if defined (__linux__) && LIBUSB_API_VERSION >= 0x01000105/#if 0/" librtlsdr/src/librtlsdr.c
+	sed -i "s/while (RTLSDR_INACTIVE != dev->async_status) {/for (int _w = 0; _w < 40 \&\& RTLSDR_INACTIVE != dev->async_status; ++_w) {/" librtlsdr/src/librtlsdr.c
 }
 
 wrksrc="${pkgname}-${version}"
