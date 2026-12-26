@@ -24,7 +24,6 @@ do_extract() {
 	git switch --detach ${_commit}
 	git submodule update --init librtlsdr tomlplusplus
 	sed -i "s/#if defined (__linux__) && LIBUSB_API_VERSION >= 0x01000105/#if 0/" librtlsdr/src/librtlsdr.c
-	sed -i "s/while (RTLSDR_INACTIVE != dev->async_status) {/for (int _w = 0; _w < 40 \&\& RTLSDR_INACTIVE != dev->async_status; ++_w) {/" librtlsdr/src/librtlsdr.c
 }
 
 wrksrc="${pkgname}-${version}"
