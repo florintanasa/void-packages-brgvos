@@ -1,7 +1,7 @@
 # Template file for 'libDttSP'
 pkgname=libDttSP
 version=2026.12.25
-revision=1
+revision=2
 _branch=master
 _commit=2a40b00854ae08007bb11ed1e7ab1c443b3fa24d
 build_style=gnu-configure
@@ -44,6 +44,5 @@ libDttSP-devel_package() {
 	pkg_install() {
 		vmove usr/include
 		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
 	}
 }
