@@ -32,6 +32,7 @@ pre_configure() {
 }
 
 post_install() {
+	ln -s libextio_genesis.so "${DESTDIR}/usr/lib/libExtIO_genesis.so"
 	vlicense LICENSE.md
 	vmkdir usr/lib/udev/rules.d
 	cat > "${DESTDIR}/usr/lib/udev/rules.d/26-xSDR.rules" <<-'EOF'
