@@ -1,0 +1,84 @@
+# Template file for 'openexpertsdr'
+pkgname=openexpertsdr
+version=2026.12.25
+revision=1
+_branch=master
+_commit=57c98ba178dab7c22059ff22afdec3649a6562fd
+build_style=qmake
+configure_args="ExpertSDR.pro"
+hostmakedepends="qt5-qmake qt5-host-tools pkg-config git python3"
+makedepends="qt5-devel glu-devel portaudio-devel libDttSP-devel"
+depends="libDttSP libExtio_genesis"
+short_desc="Open-source SDR transceiver control and DSP application for Genesis G59/G11 and IQ audio"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/florintanasa/OpenExpertSDR"
+
+do_fetch() {
+	:
+}
+
+do_extract() {
+	mkdir -p "${XBPS_BUILDDIR}"
+	cd "${XBPS_BUILDDIR}"
+	git clone --recursive https://github.com/florintanasa/OpenExpertSDR -b ${_branch} ${pkgname}-${version}
+	cd ${pkgname}-${version}
+	git switch --detach ${_commit}
+}
+
+wrksrc="${pkgname}-${version}"
+
+post_build() {
+	qmake-qt5 extio_soundcard.pro PREFIX=/usr
+	make ${makejobs}
+}
+
+do_install() {
+	vmkdir usr/lib/openexpertsdr/device
+	vmkdir usr/lib
+	vmkdir usr/bin
+	vmkdir usr/share/pixmaps
+	vmkdir usr/share/applications
+
+	# Instaleaza binarul principal si traducerile in /usr/lib/openexpertsdr
+	vinstall ExpertSDR 755 usr/lib/openexpertsdr
+	for qm in *.qm; do
+		[ -f "$qm" ] && vinstall "$qm" 644 usr/lib/openexpertsdr
+	done
+
+	# Instaleaza plugin-ul dummy SoundCard/IQ in /usr/lib si leaga plugin-urile in device/
+	vinstall libextio_soundcard.so 755 usr/lib
+	ln -s /usr/lib/libextio_soundcard.so "${DESTDIR}/usr/lib/openexpertsdr/device/libextio_soundcard.so"
+	ln -s /usr/lib/libextio_genesis.so "${DESTDIR}/usr/lib/openexpertsdr/device/libextio_genesis.so"
+
+	vinstall images/openexpertsdr.png 644 usr/share/pixmaps
+
+	# Wrapper in /usr/bin/openexpertsdr (ruleaza dintr-un director cu drept de scriere pentru setari/WAV)
+	cat > "${DESTDIR}/usr/bin/openexpertsdr" <<-'WRAPPER'
+	#!/bin/sh
+	APP_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/openexpertsdr"
+	mkdir -p "$APP_DIR/device"
+	for f in /usr/lib/openexpertsdr/*.qm; do
+		[ -e "$f" ] && ln -sfn "$f" "$APP_DIR/$(basename "$f")"
+	done
+	for f in /usr/lib/openexpertsdr/device/*.so; do
+		[ -e "$f" ] && ln -sfn "$f" "$APP_DIR/device/$(basename "$f")"
+	done
+	cd "$APP_DIR" || exit 1
+	exec /usr/lib/openexpertsdr/ExpertSDR "$@"
+	WRAPPER
+	chmod 755 "${DESTDIR}/usr/bin/openexpertsdr"
+
+	# Intrare desktop pentru meniul aplicatiilor
+	cat > "${DESTDIR}/usr/share/applications/openexpertsdr.desktop" <<-'DESKTOP'
+	[Desktop Entry]
+	Name=OpenExpertSDR
+	Comment=Software Defined Radio Transceiver & IQ Player
+	Exec=openexpertsdr
+	Icon=openexpertsdr
+	Terminal=false
+	Type=Application
+	Categories=AudioVideo;HamRadio;Science;
+	StartupWMClass=ExpertSDR
+	DESKTOP
+}
