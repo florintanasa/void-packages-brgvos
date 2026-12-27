@@ -1,6 +1,6 @@
 # Template file for 'libreoffice-writeragent'
 pkgname=libreoffice-writeragent
-version=0.9.10
+version=0.9.12
 revision=1
 python_version=3
 hostmakedepends="unzip"
@@ -11,7 +11,7 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/KeithCu/writeragent"
 distfiles="https://github.com/KeithCu/writeragent/releases/download/${version}/WriterAgent.oxt>WriterAgent-${version}.oxt"
 
-checksum=7dd7edc1a602f1b496559ab86b34e1c51592b5e83703aa17e3ce4aa5e084dedd
+checksum=b1ec21a0e5471a0cc8c3f9218a9bf3cfc0fe2061ce0f1b87518e536c0a29930b
 
 skip_extraction="WriterAgent-${version}.oxt"
 
