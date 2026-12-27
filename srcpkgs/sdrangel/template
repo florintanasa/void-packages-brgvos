@@ -1,6 +1,6 @@
 # Template file for 'sdrangel'
 pkgname=sdrangel
-version=8.3.0
+version=8.4.0
 revision=1
 build_style=cmake
 configure_args="-DENABLE_QT6=ON -DARCH_OPT= -DENABLE_LTO=OFF
@@ -22,7 +22,7 @@ license="GPL-3.0-or-later"
 homepage="https://www.sdrangel.org"
 distfiles="https://github.com/f4exb/sdrangel/archive/refs/tags/v${version}.tar.gz"
 
-checksum=301d9c512c98c5df1a3f70291fa452294328eb1d2b43ae8ea59a9f1a4721f032
+checksum=04629dc0a17a568a218a78e45932dd12a62d896634cf2cd1c040cf24539c88ab
 
 pre_configure() {
 	vsed -i 's|path.substr(0, slash + 1) + "tools.json"|"/usr/share/sdrangel/tools.json"|g' \
