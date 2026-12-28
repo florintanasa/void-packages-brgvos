@@ -1,7 +1,7 @@
 # Template file for 'FastFlowLM-git'
 pkgname=FastFlowLM-git
 version=2026.12.24.0
-revision=1
+revision=2
 _branch=main
 _commit=4ea2b6c71d697e6b8514b27a2c655684e220766f
 build_style=cmake
