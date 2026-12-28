@@ -1,7 +1,7 @@
 # Template file for 'strata'
 pkgname=strata
-version=1.4.0
-revision=2
+version=1.5.1
+revision=1
 build_style=cargo
 make_build_args="--ignore-rust-version"
 # Exclude non-free RAR extraction capabilities to respect strict open-source policy
@@ -19,7 +19,7 @@ license="MIT"
 homepage="https://stratafiles.io"
 distfiles="https://github.com/lgse/strata/archive/refs/tags/v${version}.tar.gz"
 
-checksum=d1c4fc132ce4d53eee1726f4a36e544da7f76c19f1416eb9320c75218ac22f05
+checksum=40f1f629643d5eb0457b80e2524176f849dcc7de71fc3895bafba0a51bbe3734
 
 do_install() {
 	# Install the compiled binaries from the standard rust release target
