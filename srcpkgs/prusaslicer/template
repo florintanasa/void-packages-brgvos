@@ -1,7 +1,7 @@
 # Template file for 'prusaslicer'
 pkgname=prusaslicer
 version=2.9.8
-revision=1
+revision=2
 _nanosvg_commit=7aeda550a84c15680f7e55867896c3906299dffb
 _glew_version=2.3.1
 create_wrksrc=yes
