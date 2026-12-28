@@ -3,7 +3,7 @@ pkgname=xdna-driver-git
 version=2026.12.24.0
 _branch=main
 _commit=cb40f9a565745af47e7022205b6a4aa409a0834a
-revision=1
+revision=2
 build_style=cmake
 configure_args="-DREG_BUILD=OFF -DCMAKE_INSTALL_LIBDIR=lib -DCPACK_GENERATOR=TGZ -DXDNA_CPACK_LINUX_PKG_FLAVOR=arch"
 hostmakedepends="cmake pkg-config git"
