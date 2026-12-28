@@ -1,7 +1,7 @@
 # Template file for 'xdna-driver-xrt-git'
 pkgname=xdna-driver-xrt-git
 version=2026.12.24.0
-revision=1
+revision=2
 _branch=main
 _commit=cb40f9a565745af47e7022205b6a4aa409a0834a
 build_style=cmake
