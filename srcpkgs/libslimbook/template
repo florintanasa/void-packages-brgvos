@@ -1,6 +1,6 @@
 # Template file for 'libslimbook'
 pkgname=libslimbook
-version=1.29.0
+version=1.29.1
 revision=1
 build_style=meson
 hostmakedepends="pkg-config"
@@ -12,7 +12,7 @@ homepage="https://github.com/Slimbook-Team/libslimbook"
 # Download and rename the source tarball
 distfiles="https://github.com/Slimbook-Team/libslimbook/archive/refs/tags/${version}.tar.gz>libslimbook-${version}.tar.gz"
 
-checksum=44eec14a0b547ec04cf7af134329ef572949bdca87758df0374db7495193e6ad
+checksum=10f96755bbaaca74361809d3328f2b81360530ef923db82758685942438c51ba
 
 #conflicts="libslimbook-git>=0"
 replaces="libslimbook-git>=0"
