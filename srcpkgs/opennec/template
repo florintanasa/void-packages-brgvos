@@ -1,0 +1,41 @@
+# Template file for 'opennec'
+pkgname=opennec
+version=2.5.1
+revision=1
+build_style=gnu-makefile
+make_build_args="OPENMP=1"
+makedepends="openblas-devel libgomp-devel"
+short_desc="C-language implementation of Numerical Electromagnetics Code (NEC-2)"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/maurymarkowitz/OpenNEC"
+distfiles="https://github.com/maurymarkowitz/OpenNEC/archive/refs/tags/v.${version}.tar.gz>${pkgname}-${version}.tar.gz"
+checksum=566dfa93e96745ba676221a77311f9f6ad3259c875973d25260f50ffb44cad33
+
+pre_build() {
+	export CFLAGS="${CFLAGS} -Isrc -Isrc/import-export -DUSE_OPENBLAS -fopenmp"
+	export LDFLAGS="${LDFLAGS} -lopenblas -lm -fopenmp"
+}
+
+do_install() {
+	vbin onec
+	vman docs/onec.1
+	vlicense LICENSE
+	vinstall libonec.a 644 usr/lib
+	vmkdir usr/include/onec
+	vcopy "src/*.h" usr/include/onec
+	vmkdir usr/include/onec/import-export
+	vcopy "src/import-export/*.h" usr/include/onec/import-export
+	vmkdir usr/share/doc/onec
+	vcopy docs usr/share/doc/onec
+	vcopy examples usr/share/doc/onec
+}
+
+opennec-devel_package() {
+	depends="${sourcepkg}>=${version}_${revision}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.a"
+	}
+}
