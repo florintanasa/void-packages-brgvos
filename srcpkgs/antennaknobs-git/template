@@ -1,0 +1,46 @@
+# Template file for 'antennaknobs-git'
+pkgname=antennaknobs-git
+version=2026.12.29
+revision=1
+_branch=main
+_commit=534263252f650b13e782e288a0c82b24de180a76
+build_style=python3-pep517
+hostmakedepends="git python3-setuptools python3-wheel python3-pip python3-pybind11 nodejs"
+makedepends="python3-devel python3-pybind11 libgomp-devel"
+depends="python3-numpy python3-scipy python3-matplotlib python3-fastapi
+ python3-uvicorn python3-websockets python3-psutil python3-threadpoolctl
+ python3-pyserial python3-schemdraw python3-pyopennec"
+short_desc="Scriptable antenna design with live, knob-driven tuning"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/stevenmburns/antennaknobs"
+
+do_fetch() {
+	:
+}
+
+do_extract() {
+	mkdir -p "${XBPS_BUILDDIR}"
+	cd "${XBPS_BUILDDIR}"
+	git clone --recursive https://github.com/stevenmburns/antennaknobs -b ${_branch} ${pkgname}-${version}
+	cd ${pkgname}-${version}
+	git switch --detach ${_commit}
+	git submodule update --init --recursive
+}
+
+wrksrc="${pkgname}-${version}"
+
+pre_build() {
+	if [ -f src/antennaknobs/web/frontend/package.json ]; then
+		(
+			cd src/antennaknobs/web/frontend
+			npm install --no-audit --no-fund
+			npm run build
+		)
+	fi
+}
+
+post_install() {
+	python3 -m pip install --no-deps --no-build-isolation --prefix=/usr --root="${DESTDIR}" ./momwire
+	vlicense LICENSE
+}
