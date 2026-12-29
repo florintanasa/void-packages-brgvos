@@ -1,0 +1,37 @@
+# Template file for 'python3-pyopennec'
+pkgname=python3-pyopennec
+version=0.4.0
+revision=1
+_branch=main
+_commit=a3364a77a56abcd2139b848a0096a1e335714e12
+build_style=python3-pep517
+hostmakedepends="git cmake ninja pkg-config python3-scikit-build-core"
+makedepends="python3-devel openblas-devel lapack-devel libgomp-devel"
+depends="python3-numpy"
+short_desc="OpenNEC (NEC-2) behind an N-port admittance interface for Python"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/stevenmburns/pyopennec"
+
+do_fetch() {
+	:
+}
+
+do_extract() {
+	mkdir -p "${XBPS_BUILDDIR}"
+	cd "${XBPS_BUILDDIR}"
+	git clone --recursive https://github.com/stevenmburns/pyopennec -b ${_branch} ${pkgname}-${version}
+	cd ${pkgname}-${version}
+	git switch --detach ${_commit}
+	git submodule update --init --recursive
+}
+
+wrksrc="${pkgname}-${version}"
+
+pre_build() {
+	export CMAKE_ARGS="-DPYOPENNEC_BLAS=openblas -DPYOPENNEC_REQUIRE_OPENMP=ON"
+}
+
+post_install() {
+	vlicense LICENSE
+}
