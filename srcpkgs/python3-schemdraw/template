@@ -1,0 +1,17 @@
+# Template file for 'python3-schemdraw'
+pkgname=python3-schemdraw
+version=0.23
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3"
+short_desc="Python package for producing high-quality electrical circuit schematic diagrams"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/cdelker/schemdraw"
+distfiles="https://github.com/cdelker/schemdraw/archive/refs/tags/${version}.tar.gz>${pkgname}-${version}.tar.gz"
+checksum=2d7e72213b8430a49783b1652c05258d16bec34e9a2644179f054fa145376c25
+
+post_install() {
+	vlicense LICENSE.txt
+}
