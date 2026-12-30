@@ -1,0 +1,37 @@
+# Template file for 'veusz'
+pkgname=veusz
+version=4.2.1
+revision=1
+build_style=python3-module
+hostmakedepends="python3-setuptools python3-wheel sip python3-pyqt6-sip
+ python3-pyqt6-bindings python3-pyqt6-devel python3-pyqt6-devel-tools
+ qt6-base-devel pkg-config"
+makedepends="python3-devel python3-numpy qt6-base-devel qt6-svg-devel"
+depends="python3-numpy python3-pyqt6 python3-pyqt6-gui python3-pyqt6-widgets
+ python3-pyqt6-svg python3-pyqt6-printsupport python3-pyqt6-dbus
+ python3-pyqt6-sip python3-pyqt6-devel-tools python3-pyqt6-tools python3-h5py"
+short_desc="Scientific plotting and graphing package"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="GPL-2.0-or-later"
+homepage="https://veusz.github.io"
+distfiles="https://github.com/veusz/veusz/archive/refs/tags/veusz-4.2.1.tar.gz"
+checksum=084f87907d73a3229e041c2dcbcbece19a31141105b7f5e77f5b3a8c75543b4b
+
+pre_build() {
+	export PATH="/usr/lib/qt6/bin:${PATH}"
+	sed -i 's/disableVersionChecks = False/disableVersionChecks = True/' veusz/utils/version.py
+	sed -i 's/disableFeedback = False/disableFeedback = True/' veusz/utils/feedback.py
+}
+
+post_install() {
+	vlicense COPYING
+
+	vinstall support/veusz.desktop 644 usr/share/applications
+	vinstall support/veusz.appdata.xml 644 usr/share/metainfo
+	vinstall support/veusz.xml 644 usr/share/mime/packages
+
+	for sz in 16 32 48 64 128; do
+		vinstall icons/veusz_${sz}.png 644 usr/share/icons/hicolor/${sz}x${sz}/apps veusz.png
+	done
+	vinstall icons/veusz.svg 644 usr/share/icons/hicolor/scalable/apps
+}
