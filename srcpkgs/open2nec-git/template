@@ -1,0 +1,93 @@
+# Template file for 'open2nec-git'
+pkgname=open2nec-git
+version=2026.12.30
+revision=2
+_branch=main
+_commit=cf8905964318b3729f44dca3fe137b385ffd9a69
+build_style=python3-pep517
+build_wrksrc="core"
+hostmakedepends="git python3-setuptools python3-wheel python3-pip nodejs"
+makedepends="python3-devel"
+depends="opennec python3-scipy python3-fastapi python3-uvicorn xdg-utils"
+short_desc="Modern web interface for NEC-2 antenna simulation powered by OpenNEC"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com/albertM-hub/Open2Nec"
+
+do_fetch() {
+	:
+}
+
+do_extract() {
+	mkdir -p "${XBPS_BUILDDIR}"
+	cd "${XBPS_BUILDDIR}"
+	git clone https://github.com/albertM-hub/Open2Nec -b ${_branch} ${pkgname}-${version}
+	cd ${pkgname}-${version}
+	git switch --detach ${_commit}
+}
+
+wrksrc="${pkgname}-${version}"
+
+pre_build() {
+	sed -i 's/DATA CARD No:/DATA CARD [Nn][Oo][:.]/g' "${wrksrc}/core/src/open2nec/symbols.py"
+	(
+		cd "${wrksrc}/web"
+		npm ci --no-audit --no-fund
+		npm run build
+	)
+}
+
+post_install() {
+	vmkdir usr/share/open2nec/web
+	vcopy "${wrksrc}/web/dist/*" usr/share/open2nec/web
+
+	vmkdir usr/share/open2nec/api
+	vcopy "${wrksrc}/api/app" usr/share/open2nec/api
+
+	vlicense "${wrksrc}/LICENSE"
+
+	cat << 'EOF' > "${DESTDIR}/usr/bin/open2nec-web"
+#!/bin/sh
+HOST="${OPEN2NEC_HOST:-127.0.0.1}"
+PORT="${OPEN2NEC_PORT:-9080}"
+URL="http://${HOST}:${PORT}"
+
+export OPEN2NEC_ONEC="${OPEN2NEC_ONEC:-/usr/bin/onec}"
+export OPEN2NEC_WEB_DIST="${OPEN2NEC_WEB_DIST:-/usr/share/open2nec/web}"
+export PYTHONPATH="/usr/share/open2nec/api${PYTHONPATH:+:$PYTHONPATH}"
+
+port_open() {
+	python3 -c "import socket, sys; s=socket.socket(); s.settimeout(0.2); sys.exit(s.connect_ex(('${HOST}', ${PORT})))" 2>/dev/null
+}
+
+if port_open; then
+	exec xdg-open "${URL}"
+fi
+
+uvicorn --factory app.serve:create_app --host "${HOST}" --port "${PORT}" --workers 1 "$@" >/tmp/open2nec-web.log 2>&1 &
+PID=$!
+
+for _ in $(seq 1 40); do
+	if port_open; then
+		xdg-open "${URL}" >/dev/null 2>&1 &
+		break
+	fi
+	sleep 0.15
+done
+
+wait "${PID}"
+EOF
+	chmod 755 "${DESTDIR}/usr/bin/open2nec-web"
+
+	vmkdir usr/share/applications
+	cat << 'EOF' > "${DESTDIR}/usr/share/applications/open2nec.desktop"
+[Desktop Entry]
+Name=Open2Nec
+Comment=NEC-2 Antenna Simulation Web Interface
+Exec=open2nec-web
+Icon=network-wireless
+Terminal=false
+Type=Application
+Categories=Science;Engineering;HamRadio;Electronics;
+EOF
+}
