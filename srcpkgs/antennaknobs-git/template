@@ -1,7 +1,7 @@
 # Template file for 'antennaknobs-git'
 pkgname=antennaknobs-git
 version=2026.12.29
-revision=1
+revision=2
 _branch=main
 _commit=534263252f650b13e782e288a0c82b24de180a76
 build_style=python3-pep517
@@ -43,4 +43,45 @@ pre_build() {
 post_install() {
 	python3 -m pip install --no-deps --no-build-isolation --prefix=/usr --root="${DESTDIR}" ./momwire
 	vlicense LICENSE
+
+	cat << 'EOF' > "${DESTDIR}/usr/bin/antennaknobs-web"
+#!/bin/sh
+HOST="${ANTENNAKNOBS_HOST:-127.0.0.1}"
+PORT="${ANTENNAKNOBS_PORT:-9081}"
+URL="http://${HOST}:${PORT}"
+
+port_open() {
+	python3 -c "import socket, sys; s=socket.socket(); s.settimeout(0.2); sys.exit(s.connect_ex(('${HOST}', ${PORT})))" 2>/dev/null
+}
+
+if port_open; then
+	exec xdg-open "${URL}"
+fi
+
+uvicorn antennaknobs.web.server:app --host "${HOST}" --port "${PORT}" "$@" >/tmp/antennaknobs-web.log 2>&1 &
+PID=$!
+
+for _ in $(seq 1 40); do
+	if port_open; then
+		xdg-open "${URL}" >/dev/null 2>&1 &
+		break
+	fi
+	sleep 0.15
+done
+
+wait "${PID}"
+EOF
+	chmod 755 "${DESTDIR}/usr/bin/antennaknobs-web"
+
+	vmkdir usr/share/applications
+	cat << 'EOF' > "${DESTDIR}/usr/share/applications/antennaknobs.desktop"
+[Desktop Entry]
+Name=AntennaKNoBs
+Comment=Scriptable Antenna Design with Live Knob-Driven Tuning
+Exec=antennaknobs-web
+Icon=network-transmit-receive
+Terminal=false
+Type=Application
+Categories=Science;Engineering;HamRadio;Electronics;
+EOF
 }
