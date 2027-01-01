@@ -1,7 +1,7 @@
 # Quit Plymouth cleanly before Stage 2 if no active display manager is enabled
 if command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; then
 	_has_dm=0
-	for _dm in gdm sddm lightdm lxdm greetd emptty; do
+	for _dm in gdm sddm lightdm lxdm greetd emptty lidm; do
 		if [ -L "/var/service/${_dm}" ] && [ ! -e "/var/service/${_dm}/down" ]; then
 			_has_dm=1
 			break
