@@ -1,0 +1,13 @@
+# Template file for 'brgvos-plymouth-quit'
+pkgname=brgvos-plymouth-quit
+version=1.0
+revision=1
+depends="plymouth runit-void"
+short_desc="Quit Plymouth cleanly at boot when no display manager is enabled"
+maintainer="Florin Tanasă <florin.tanasa@gmail.com>"
+license="MIT"
+homepage="https://github.com"
+
+do_install() {
+	vinstall "${FILESDIR}/99-plymouth-quit.sh" 644 etc/runit/core-services
+}
