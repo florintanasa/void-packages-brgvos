@@ -2,7 +2,7 @@
 if command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; then
 	_has_dm=0
 	for _dm in gdm sddm lightdm lxdm greetd emptty lidm; do
-		if [ -L "/var/service/${_dm}" ] && [ ! -e "/var/service/${_dm}/down" ]; then
+		if [ -L "/etc/runit/runsvdir/default/${_dm}" ] && [ ! -e "/etc/runit/runsvdir/default/${_dm}/down" ]; then
 			_has_dm=1
 			break
 		fi
